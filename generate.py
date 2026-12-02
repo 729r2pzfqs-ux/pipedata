@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import sys
+import urllib.parse
 from collections import defaultdict
 from datetime import date
 from fractions import Fraction
@@ -555,9 +556,182 @@ def foot():
 
 def page(path, title, desc, body, ld=None, og_type="website", noindex=False):
     out = os.path.join(path.strip("/"), "index.html") if path != "/" else "index.html"
+    # The tool and cross-site blocks go on indexed pages only: the noindex
+    # extracts are kept lean so they read as what they are, a redirect notice.
+    extras = "" if noindex else page_extras(path)
     write(out, ad_free_tables(head(title, desc, path, ld, og_type, noindex,
                                    ads=not noindex)
-                              + body + foot()))
+                              + body + extras + foot()))
+
+
+# --------------------------------------------------------------------------
+# tools (Amazon affiliate) and related resources on sister sites
+# --------------------------------------------------------------------------
+
+AMAZON_TAG = "coldcaseindex-20"
+
+# Search links rather than /dp/ASIN links: an ASIN goes stale when a listing
+# is pulled, a search does not, and none of these is a specific product the
+# site has tested. Keyed by role; the page rules below pick three or four.
+TOOLS = {
+    "ptfe-tape": ("PTFE thread seal tape",
+                  "For NPT joints. Yellow, gas-rated tape where the line "
+                  "carries fuel gas.", "PTFE thread seal tape"),
+    "thread-sealant": ("Pipe thread sealant",
+                       "Paste dope for tapered threads; check the rating for "
+                       "the fluid and temperature.", "pipe thread sealant"),
+    "pipe-wrench": ("Pipe wrench",
+                    "Size the jaw to the pipe; 14 in and 18 in cover most small-bore work.",
+                    "18 inch pipe wrench"),
+    "pipe-cutter": ("Steel pipe cutter",
+                    "Wheel cutter for square ends on small-bore steel pipe.",
+                    "steel pipe cutter"),
+    "caliper": ("Digital caliper",
+                "Reads OD and wall at a pipe end to 0.001 in.",
+                "digital caliper 6 inch"),
+    "pi-tape": ("Diameter (pi) tape",
+                "Reads OD directly from the circumference, for pipe too "
+                "large to caliper.", "pi tape diameter tape"),
+    "ut-gauge": ("Ultrasonic thickness gauge",
+                 "Measures remaining wall from outside, to check a schedule "
+                 "or corrosion loss.", "ultrasonic thickness gauge"),
+    "torque-wrench": ("3/4 in drive torque wrench",
+                      "Sized to the stud torques of the class and bolt diameter.",
+                      "3/4 drive torque wrench"),
+    "alignment-pins": ("Flange alignment pins",
+                       "Line up bolt holes before the studs go in.",
+                       "flange alignment pins"),
+    "wraparound": ("Pipe fitter's wraparound",
+                   "Marks a square cut line around the pipe for fit-up.",
+                   "pipe fitter wraparound"),
+    "fitup-clamp": ("Pipe fit-up clamp",
+                    "Holds a fitting to the pipe with the root gap set for "
+                    "tacking.", "pipe welding fit up clamp"),
+    "pipe-markers": ("Pipe marker labels",
+                     "Pre-printed legends and flow arrows in A13.1 colours.",
+                     "ASME A13.1 pipe marker labels"),
+    "test-pump": ("Hydrostatic test pump",
+                  "Hand pump for pressure testing small systems.",
+                  "hydrostatic test pump"),
+    "test-gauge": ("Test pressure gauge",
+                   "Pick a range so test pressure falls mid-scale.",
+                   "liquid filled pressure gauge 4 inch"),
+}
+
+TS = "https://torquespec.org"
+THS = "https://threadspec.org"
+
+# NPT sizes threadspec.org has a page for (threadspec/npt/<slug>-npt/).
+THREADSPEC_NPT = {"1-8", "1-4", "3-8", "1-2", "3-4", "1", "1-1-4", "1-1-2",
+                  "2", "2-1-2", "3", "3-1-2", "4", "5", "6", "8", "10", "12"}
+SMALL_BORE = {"1-8", "1-4", "3-8", "1-2", "3-4", "1", "1-1-4", "1-1-2",
+              "2", "2-1-2", "3", "3-1-2", "4"}
+
+XL_FLANGE_TORQUE = (TS + "/guides/flange-bolt-torque/",
+                    "Flange bolt torque by class",
+                    "torquespec.org: B7 stud torque, star pattern and passes.")
+XL_TORQUE_CALC = (TS + "/calculator/", "Bolt torque calculator",
+                  "torquespec.org: any bolt size, grade and lubrication.")
+XL_NPT_CHART = (THS + "/pipe-threads/", "NPT thread chart",
+                "threadspec.org: TPI, pitch diameters and tap drills, "
+                "1/16 to 12 in.")
+XL_NPT_BSP = (THS + "/npt-vs-bsp/", "NPT vs BSP threads",
+              "threadspec.org: why the two do not seal together.")
+XL_THREAD_ID = (THS + "/thread-identifier/", "Thread identifier",
+                "threadspec.org: measure an unknown fitting and match it.")
+
+THREADED_PATHS = ("/flanges/threaded/", "/compare/slip-on-vs-threaded-flange/",
+                  "/compare/socket-weld-vs-threaded-flange/",
+                  "/guides/pipe-end-connections/")
+FLANGE_PATHS = ("/flanges/", "/reference/flange-bolt-chart/",
+                "/reference/flange-face-types/", "/guides/flange-bolt-torque/",
+                "/guides/flange-face-types/",
+                "/compare/raised-face-vs-ring-type-joint/")
+WALL_PATHS = ("/pipes/schedule-", "/reference/schedule-chart/",
+              "/reference/pipe-weight-chart/",
+              "/reference/stainless-pipe-schedules/",
+              "/reference/nps-dn-conversion/",
+              "/guides/pipe-wall-thickness-calculation/",
+              "/guides/pipe-schedule-explained/", "/guides/nps-vs-dn-explained/",
+              "/compare/schedule-", "/compare/std-vs-xs/", "/compare/xs-vs-xxs/")
+FITTING_PATHS = ("/fittings/", "/compare/long-radius-vs-short-radius-elbow/",
+                 "/compare/concentric-vs-eccentric-reducer/",
+                 "/compare/90-degree-vs-45-degree-elbow/")
+
+
+def _is_flange_page(path):
+    if path.startswith("/compare/class-") or path.startswith(
+            "/compare/weld-neck-vs-") or path.startswith("/compare/lap-joint-"):
+        return True
+    return path.startswith(FLANGE_PATHS)
+
+
+def page_rules(path):
+    """(tool keys, cross-site links) for a page, or ([], []) where neither
+    would help the reader: P-T tables, materials, sizing and the hubs."""
+    m = re.match(r"^/pipes/nps-([0-9-]+)/$", path)
+    if m:
+        slug = m.group(1)
+        links = []
+        if slug in THREADSPEC_NPT:
+            label = slug.replace("-", " ", 1) if slug.count("-") == 2 else slug
+            label = label.replace("-", "/")
+            links.append((f"{THS}/npt/{slug}-npt/", f"{label} NPT thread dimensions",
+                          "threadspec.org: TPI, thread length and tap drill "
+                          "for this pipe size."))
+        if slug in SMALL_BORE:
+            return ["ptfe-tape", "pipe-wrench", "pipe-cutter", "caliper"], links
+        return ["pi-tape", "ut-gauge", "caliper"], links
+    if path.startswith(THREADED_PATHS):
+        links = [XL_NPT_CHART, XL_NPT_BSP]
+        if path.startswith("/flanges/threaded/"):
+            links.append(XL_FLANGE_TORQUE)
+        else:
+            links.append(XL_THREAD_ID)
+        return ["ptfe-tape", "thread-sealant", "pipe-wrench"], links
+    if path == "/flanges/" or path == "/reference/":
+        return [], []
+    if _is_flange_page(path):
+        links = [XL_FLANGE_TORQUE, XL_TORQUE_CALC]
+        return ["torque-wrench", "alignment-pins", "caliper"], links
+    if path.startswith(WALL_PATHS):
+        return ["caliper", "pi-tape", "ut-gauge"], []
+    if path.startswith(FITTING_PATHS) and path != "/fittings/":
+        return ["wraparound", "fitup-clamp", "caliper"], []
+    if path == "/reference/pipe-color-coding/":
+        return ["pipe-markers"], []
+    if path == "/guides/hydrostatic-test-pressure/":
+        return ["test-pump", "test-gauge"], []
+    return [], []
+
+
+def page_extras(path):
+    keys, links = page_rules(path)
+    out = ""
+    if links:
+        cards = "".join(
+            f'<a class="card" href="{esc(u)}" rel="noopener">'
+            f'<span class="card-title">{esc(t)} ↗</span>'
+            f'<span class="card-meta">{esc(m)}</span></a>'
+            for u, t, m in links)
+        out += ('<section class="related-sites"><h2>Related resources</h2>'
+                f'<div class="grid">{cards}</div></section>')
+    if keys:
+        cards = "".join(
+            f'<a class="card tool-card" href="https://www.amazon.com/s?k='
+            f'{urllib.parse.quote_plus(TOOLS[k][2])}&amp;tag={AMAZON_TAG}" '
+            'rel="sponsored nofollow noopener" target="_blank">'
+            f'<span class="card-title">{esc(TOOLS[k][0])}</span>'
+            f'<span class="card-meta">{esc(TOOLS[k][1])}</span></a>'
+            for k in keys)
+        out += ('<section class="tools"><h2>Tools for the job</h2>'
+                f'<div class="grid">{cards}</div>'
+                '<p class="affiliate-note">Links go to Amazon search results. '
+                'As an Amazon Associate PipeData earns from qualifying '
+                'purchases; it costs you nothing and does not change what '
+                'the data pages say. See the <a href="/privacy/">privacy '
+                'page</a>.</p></section>')
+    return f'<div class="wrap">{out}</div>' if out else ""
 
 
 # Google Auto ads pick their own insertion points, and a spec table is the one
@@ -9912,8 +10086,10 @@ def about_page(pipes, ftypes, fittings):
             "wrong one.</p>"
             "<h2>How the site is paid for</h2>"
             "<p>PipeData is free to use and carries advertising. "
-            "Advertisers have no say in what the pages contain, and the "
-            "site sells no products and takes no commission on any. The "
+            "Advertisers have no say in what the pages contain. Some pages "
+            "end with a short list of tools linking to Amazon, and the site "
+            "earns a commission on purchases made through those links; the "
+            "list sits after the data and has no bearing on it. The "
             '<a href="/privacy/">privacy page</a> lists every third-party '
             "service the site loads.</p>"
             "<h2>Corrections</h2>"
@@ -10088,6 +10264,16 @@ def privacy_page():
             "<h2>Analytics</h2>" + ga_para + ahrefs_para
             + ("<h2>Advertising</h2>" + ads_para if ads_para else "")
             + ("<h2>Consent</h2>" + consent_para if consent_para else "")
+            + "<h2>Affiliate links</h2>"
+            "<p>Some pages end with a short list of tools, each linking to "
+            "Amazon search results. PipeData is a participant in the Amazon "
+            "Services LLC Associates Program, an affiliate advertising "
+            "program, and earns from qualifying purchases made after "
+            "following one of those links. The links carry the site's "
+            "Associates tag; following one takes you to amazon.com, where "
+            "Amazon's own privacy notice and cookies apply. No product is "
+            "endorsed or tested by PipeData, and the commission has no "
+            "bearing on the data pages.</p>"
             + "<h2>Fonts</h2>" + fonts
             + "<h2>What we never collect</h2>"
             "<p>There are no accounts, no logins and no forms on this site. We "

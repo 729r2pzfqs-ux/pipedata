@@ -627,3 +627,14 @@ circle.dg-hole.dg-edge { fill: var(--surface); }
 }
 .dg-note { fill: var(--text-muted); font-weight: 400; }
 .dg-head { font-weight: 700; fill: var(--steel); }
+
+/* ---------- related resources and tools ---------- */
+
+.related-sites, .tools { margin-top: 2.2rem; }
+.related-sites .card { border-left-color: var(--steel-light); }
+.tool-card { border-left-color: var(--gray); }
+.affiliate-note {
+  font-size: .8rem;
+  color: var(--text-muted);
+  margin: -.8rem 0 1.6rem;
+}
