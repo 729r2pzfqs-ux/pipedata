@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} — PipeData</title>
+<meta name="author" content="PipeData.org">
+<meta name="description" content="{{ subject }}">
+<meta name="generator" content="PipeData build_printables.py">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/poster.css">
+</head>
+<body>
+<header class="head">
+  <div class="brand">
+    {{ logo|safe }}
+    <span class="word">Pipe<span class="dot">Data</span></span>
+  </div>
+  <div class="titles">
+    <h1>Pipe Schedule Wall Reference</h1>
+    <p class="sub">ASME B36.10 carbon &amp; alloy steel pipe · NPS ⅛ – 24 · Schedule 40, 80 and 160</p>
+  </div>
+  <div class="legend">
+    {% for k in schedules %}
+    <span class="chip" style="background: {{ sched_colors[k] }}">Sch {{ k }}</span>
+    {% endfor %}
+  </div>
+</header>
+
+<table class="chart">
+  <colgroup>
+    <col class="c-nps"><col class="c-od">
+    {% for k in schedules %}<col class="c-v"><col class="c-v"><col class="c-v">{% endfor %}
+  </colgroup>
+  <thead>
+    <tr class="groups">
+      <th rowspan="2" class="nps-h">NPS<span>DN</span></th>
+      <th rowspan="2" class="od-h">OD<span>in · mm</span></th>
+      {% for k in schedules %}
+      <th colspan="3" class="sched" style="background: {{ sched_colors[k] }}">Schedule {{ k }}</th>
+      {% endfor %}
+    </tr>
+    <tr class="cols">
+      {% for k in schedules %}
+      <th style="border-top-color: {{ sched_colors[k] }}">Wall<span>in · mm</span></th>
+      <th style="border-top-color: {{ sched_colors[k] }}">ID<span>in · mm</span></th>
+      <th style="border-top-color: {{ sched_colors[k] }}" class="last">Weight<span>lb/ft · kg/m</span></th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <th class="nps">{{ r.nps|nps }}<span class="dn">DN {{ r.dn }}</span></th>
+      <td class="num od">{{ r.od }}<span>{{ r.od_mm }}</span></td>
+      {% for c in r.cells %}
+        {% set k = schedules[loop.index0] %}
+        {% if c %}
+        <td class="num s{{ k }} wall">{{ c.wall }}{% if k == '160' and r.note_160 %}<sup>†</sup>{% endif %}<span>{{ c.wall_mm }}</span></td>
+        <td class="num s{{ k }}">{{ c.id }}<span>{{ c.id_mm }}</span></td>
+        <td class="num s{{ k }} last">{{ c.wt }}<span>{{ c.wt_kg }}</span></td>
+        {% else %}
+        <td class="num s{{ k }} none" colspan="3">not published in B36.10</td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<footer class="foot">
+  <div class="fig">
+    {{ figure|safe }}
+  </div>
+  <div class="notes">
+    <h2>Reading the chart</h2>
+    <ul>
+      <li><b>OD is fixed by size.</b> Every schedule of one NPS has the same outside diameter; the schedule sets the wall and the bore is what is left.</li>
+      <li><b>Walls are nominal.</b> Seamless and welded pipe may be up to 12.5% under the nominal wall (ASTM A106 / A53 mill tolerance). Use the minimum, not the nominal, in pressure calculations.</li>
+      <li><b>Weight</b> is plain-end carbon steel: lb/ft = 10.69 × (OD − wall) × wall.</li>
+      <li><b>Schedule 40 is STD and 80 is XS only through NPS 10 and NPS 8.</b> Above that they diverge: STD stays 0.375 in, XS stays 0.500 in.</li>
+      <li><sup>†</sup> Schedule 160 for NPS ⅛, ¼ and ⅜ first appears in the 2022 edition of B36.10.</li>
+    </ul>
+  </div>
+  <div class="qr">
+    <img src="{{ qr }}" alt="QR code">
+    <div class="qr-label">{{ qr_label }}</div>
+    <div class="qr-sub">Every B36.10 schedule, STD / XS / XXS and the stainless S-schedules</div>
+  </div>
+</footer>
+<div class="legal">
+  <span><b>Data from pipedata.org</b> — compiled from secondary sources and checked against publicly hosted texts of the 2004, 2015 and 2022 editions of ASME B36.10. Reference only: confirm against a current copy of the standard before fabrication or design.</span>
+  <span>© {{ year }} PipeData.org · Printed chart v{{ today }}</span>
+</div>
+</body>
+</html>

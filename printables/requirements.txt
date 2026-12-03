@@ -1,0 +1,5 @@
+# Printables only, on top of ../requirements.txt.
+# WeasyPrint needs Pango from the system: brew install pango
+weasyprint>=66
+segno>=1.6
+Jinja2>=3.1

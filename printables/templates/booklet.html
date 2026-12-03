@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} — PipeData</title>
+<meta name="author" content="PipeData.org">
+<meta name="description" content="{{ subject }}">
+<meta name="generator" content="PipeData build_printables.py">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/booklet.css">
+</head>
+<body>
+
+{% macro dimtable(f, unit_label) %}
+<table class="dims">
+  <thead><tr><th>NPS</th><th>{{ unit_label }}<span>in</span></th><th>mm</th></tr></thead>
+  <tbody>
+  {% for n, v in f.rows %}
+    <tr><th>{{ n|nps }}</th>
+      {% if v %}<td class="num v">{{ v }}</td><td class="num mm">{{ v|mm }}</td>
+      {% else %}<td class="num dash" colspan="2">—</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{# ------------------------------------------------------------ 1 cover #}
+<section class="page cover">
+  <div class="brand">{{ logo|safe }}<span class="word">Pipe<span class="dot">Data</span></span></div>
+  <div class="cover-title">
+    <p class="kicker">Workshop booklet · ASME B16.9</p>
+    <h1>Buttweld Fitting Dimensions</h1>
+    <p class="sub">Elbows, return bends, tees, crosses, reducers and caps. NPS ½ to 24, centre-to-end in inches with millimetres alongside.</p>
+  </div>
+  <div class="cover-fig">{{ elbows[0].svg|safe }}</div>
+  <ol class="contents">
+    <li><span>How to read the dimensions</span><b>2</b></li>
+    <li><span>90° elbows, long and short radius</span><b>3</b></li>
+    <li><span>45° elbow and 180° return</span><b>4</b></li>
+    <li><span>Tees and crosses</span><b>5</b></li>
+    <li><span>Reducers</span><b>6</b></li>
+    <li><span>Caps</span><b>7</b></li>
+    <li><span>Cap length by schedule</span><b>8</b></li>
+    <li><span>Wall and bore by schedule</span><b>9</b></li>
+    <li><span>Every fitting on one page</span><b>10</b></li>
+    <li><span>Cut lengths and notes</span><b>11</b></li>
+  </ol>
+  <div class="cover-foot">
+    <img class="qr-sm" src="{{ qr }}" alt="QR code">
+    <p><b>Data from pipedata.org</b><br><span class="mono">{{ qr_label }}</span></p>
+  </div>
+</section>
+
+{# ------------------------------------------------------------ 2 how to read #}
+<section class="page">
+  <h2 class="ph">How to read the dimensions</h2>
+  <p class="lede">Every dimension in ASME B16.9 is measured to the <b>welding end</b>: the bevelled face that meets the pipe. On elbows, tees and crosses it is measured from the point where the centrelines of the ends cross, so it is the length the fitting “takes out” of a run.</p>
+  <table class="legend">
+    <thead><tr><th>Letter</th><th>Fitting</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr><td class="letter">A</td><td>90° elbow, LR and SR</td><td>Centreline intersection to each end</td></tr>
+      <tr><td class="letter">B</td><td>45° elbow</td><td>Centreline intersection to each end</td></tr>
+      <tr><td class="letter">O</td><td>180° return</td><td>Centre-to-centre of the two ends</td></tr>
+      <tr><td class="letter">C</td><td>Tee and cross, run</td><td>Centre of fitting to each run end</td></tr>
+      <tr><td class="letter">M</td><td>Tee, outlet</td><td>Centre of fitting to the outlet end</td></tr>
+      <tr><td class="letter">H</td><td>Reducer</td><td>End to end</td></tr>
+      <tr><td class="letter">E</td><td>Cap</td><td>Welding end to outside of the crown</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <p><b>Set by size, not by schedule.</b> B16.9 fixes these lengths from the nominal pipe size, so a Schedule 40 and a Schedule 160 elbow of one size have the same A. The fitting is ordered to the schedule of the pipe so the bores and bevels match. The one exception is the cap, which is longer above a limiting wall thickness (page 8).</p>
+  </div>
+  <div class="callout grey">
+    <p><b>What this booklet does not carry.</b> B16.9 runs to NPS 48; these tables stop at NPS 24. Reducing-tee outlet dimensions M, which B16.9 tabulates size pair by size pair, lap joint stub ends, 3D elbows and reducing elbows are not included.</p>
+  </div>
+  <p class="small">Millimetre columns are conversions of the inch values (× 25.4), not the dimensions of the metric edition of the standard, which are rounded differently.</p>
+</section>
+
+{# ------------------------------------------------------------ 3-4 elbows #}
+{% for pair in [elbows[0:2], elbows[2:4]] %}
+<section class="page">
+  <h2 class="ph">{% if loop.first %}90° elbows{% else %}45° elbow and 180° return{% endif %}</h2>
+  <div class="two">
+    {% for f in pair %}
+    <div class="col">
+      <h3>{{ f.name }}</h3>
+      <div class="fig">{{ f.svg|safe }}</div>
+      {% if f.formula %}<p class="formula">{{ f.formula }}</p>{% else %}<p class="formula">Tabulated size by size; no formula</p>{% endif %}
+      {{ dimtable(f, f.label.split()[-1]) }}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{# ------------------------------------------------------------ 5 tees #}
+<section class="page">
+  <h2 class="ph">Tees and crosses</h2>
+  <div class="two">
+    <div class="col">
+      <div class="fig">{{ tee.svg|safe }}</div>
+      <div class="fig">{{ cross.svg|safe }}</div>
+      <p class="note"><b>Straight tee:</b> the run C and the outlet M are equal, so one column covers both.</p>
+      <p class="note"><b>Straight cross:</b> the same C as the tee of that size. B16.9 tabulates crosses only to NPS 24.</p>
+      <p class="note"><b>Reducing tee:</b> the run C is the straight tee's C for the <b>run</b> size. The outlet M depends on the size pair; read it from the standard or the maker's catalogue.</p>
+    </div>
+    <div class="col">
+      <h3>Straight tee and cross</h3>
+      {{ dimtable(tee, "C = M") }}
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------ 6 reducers #}
+<section class="page">
+  <h2 class="ph">Reducers</h2>
+  <div class="two">
+    <div class="col">
+      <div class="fig">{{ conc.svg|safe }}</div>
+      <div class="fig">{{ ecc.svg|safe }}</div>
+      <p class="note"><b>H is set by the large end.</b> A 6 × 4 and a 6 × 3 reducer are the same length. Concentric and eccentric reducers share the table.</p>
+      <p class="note"><b>Eccentric:</b> flat side up on pump suction so vapour cannot collect; flat side down on horizontal runs that must drain.</p>
+      <p class="note">The smallest B16.9 reducer is NPS ¾ × ½.</p>
+    </div>
+    <div class="col">
+      <h3>Concentric and eccentric</h3>
+      {{ dimtable(conc, "H") }}
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------ 7 caps #}
+<section class="page">
+  <h2 class="ph">Caps</h2>
+  <div class="two">
+    <div class="col">
+      <div class="fig">{{ cap.svg|safe }}</div>
+      <p class="note"><b>E</b> is the length the cap adds to the pipe, from the welding end to the outside of the crown.</p>
+      <p class="note"><b>Heavy wall.</b> Above the limiting wall thickness for the size the cap is longer. Editions up to 2018 call that length E1; the 2024 edition calls both E.</p>
+      <p class="note">Page 8 works out which length applies to each schedule.</p>
+    </div>
+    <div class="col">
+      <h3>Length E</h3>
+      <table class="dims caps">
+        <thead><tr><th>NPS</th><th>E<span>in</span></th><th>Limit wall<span>in</span></th><th>E1 heavy<span>in</span></th></tr></thead>
+        <tbody>
+        {% for c in caps %}
+          <tr><th>{{ c.nps|nps }}</th>
+            <td class="num v">{{ cap.rows[loop.index0][1] }}</td>
+            <td class="num">{{ c.limit }}</td>
+            <td class="num heavy">{{ "%.2f"|format(heavy[c.nps]) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------ 8 cap by schedule #}
+<section class="page">
+  <h2 class="ph">Cap length by schedule</h2>
+  <p class="lede">Cap length E in inches for each pipe schedule, worked out from the wall of that schedule against the limiting wall for the size. <span class="tag-heavy">Shaded</span> cells are over the limit and take the longer, heavy-wall length.</p>
+  <table class="grid sched">
+    <thead><tr><th>NPS</th>{% for s in sched_labels %}<th>{{ s }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for c in caps %}
+      <tr><th>{{ c.nps|nps }}</th>
+      {% for x in c.cells %}
+        {% if x %}<td class="num{% if x.heavy %} hv{% endif %}">{{ x.e }}</td>{% else %}<td class="num dash">—</td>{% endif %}
+      {% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small">A dash means B36.10 publishes no wall for that schedule in that size. Where a cap is ordered to a wall that is not a schedule, compare the wall with the limit on page 7.</p>
+</section>
+
+{# ------------------------------------------------------------ 9 wall by schedule #}
+<section class="page">
+  <h2 class="ph">Wall and bore by schedule</h2>
+  <p class="lede">A fitting is ordered to the schedule of the pipe it joins, so its welding end has the pipe's wall and bore. Wall over bore, in inches, from ASME B36.10.</p>
+  <table class="grid walls">
+    <thead><tr><th>NPS</th><th>OD</th>{% for s in sched_labels %}<th>{{ s }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for w in walls %}
+      <tr><th>{{ w.nps|nps }}</th><td class="num od">{{ w.od }}</td>
+      {% for x in w.cells %}
+        {% if x %}<td class="num"><b>{{ x.t }}</b><span>{{ x.id }}</span></td>{% else %}<td class="num dash">—</td>{% endif %}
+      {% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{# ------------------------------------------------------------ 10 master #}
+<section class="page">
+  <h2 class="ph">Every fitting on one page</h2>
+  <p class="lede">Centre-to-end and overall dimensions in inches. Cap E is the standard-wall length.</p>
+  <table class="grid master">
+    <thead><tr><th>NPS</th><th>OD</th><th>90° LR<span>A</span></th><th>90° SR<span>A</span></th><th>45°<span>B</span></th><th>180° LR<span>O</span></th><th>Tee<span>C = M</span></th><th>Reducer<span>H</span></th><th>Cap<span>E</span></th></tr></thead>
+    <tbody>
+    {% for m in master %}
+      <tr><th>{{ m.nps|nps }}</th><td class="num od">{{ m.od }}</td>
+      {% for v in [m.lr90, m.sr90, m.e45, m.ret, m.tee, m.red, m.cap] %}
+        {% if v %}<td class="num">{{ v }}</td>{% else %}<td class="num dash">—</td>{% endif %}
+      {% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{# ------------------------------------------------------------ 11 cut lengths #}
+<section class="page">
+  <h2 class="ph">Cut lengths</h2>
+  <p class="lede">The pipe between two fittings is the centre-to-centre distance less the take-out of each fitting, less the root gap at each weld.</p>
+  <div class="formula-box">Cut = C/C − take-out₁ − take-out₂ − root gaps</div>
+  <div class="example">
+    <p><b>Example.</b> Two NPS 4 long radius 90° elbows, 48 in centre to centre.</p>
+    <p class="mono">48.00 − 6.00 − 6.00 = 36.00 in, less two root gaps</p>
+    <p class="small">The root gap comes from your welding procedure specification, not from B16.9.</p>
+  </div>
+  <h3>Notes</h3>
+  <div class="lines">{% for i in range(13) %}<div></div>{% endfor %}</div>
+</section>
+
+{# ------------------------------------------------------------ 12 back cover #}
+<section class="page back">
+  <div class="brand">{{ logo|safe }}<span class="word">Pipe<span class="dot">Data</span></span></div>
+  <img class="qr-lg" src="{{ qr }}" alt="QR code">
+  <p class="qr-cap mono">{{ qr_label }}</p>
+  <p class="qr-sub">Every fitting online, with comparisons and common questions.</p>
+  <div class="prov">
+    <p><b>Data from pipedata.org.</b> Dimensions were compiled from secondary sources and checked on 2026-09-28 against publicly hosted texts of the 2003, 2018 and 2024 editions of ASME B16.9 and three independent charts. The editions agree on every value printed here. Pipe walls are from ASME B36.10.</p>
+    <p><b>Reference only.</b> PipeData is an independent project and is not affiliated with ASME. Confirm every dimension against a current copy of the standard or the manufacturer's data before fabrication or procurement.</p>
+    <p class="small">© {{ year }} PipeData.org · printed booklet v{{ today }} · Print double-sided on letter paper as a booklet, fold and staple.</p>
+  </div>
+</section>
+
+</body>
+</html>

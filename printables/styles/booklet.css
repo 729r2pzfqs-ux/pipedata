@@ -1,0 +1,126 @@
+/* 12-page booklet, 5.5 x 8.5 in (half letter): prints as a saddle-stitched
+   booklet from three letter sheets with any printer's booklet mode. */
+
+@page {
+  size: 5.5in 8.5in;
+  margin: 0.5in 0.45in 0.55in;
+  @bottom-left {
+    content: "PipeData · Buttweld Fitting Dimensions";
+    font-family: Inter; font-size: 6.5pt; color: #5B6770;
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "JetBrains Mono"; font-size: 7pt; color: #5B6770;
+  }
+}
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+@page back { @bottom-left { content: none; } @bottom-right { content: none; } }
+
+html { font-size: 8.5pt; line-height: 1.4; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.back { page: back; }
+
+h2.ph { font-size: 17pt; font-weight: 800; color: var(--text); margin: 0 0 0.12in;
+        padding-bottom: 0.06in; border-bottom: 2pt solid var(--steel);
+        letter-spacing: -0.01em; }
+h3 { font-size: 10pt; font-weight: 700; color: var(--steel); margin: 0 0 0.06in; }
+.lede { margin: 0 0 0.14in; }
+.small { font-size: 7pt; color: var(--muted); }
+p { margin: 0 0 0.08in; }
+
+/* ---------- cover ---------- */
+.cover .brand svg { width: 0.5in; height: 0.5in; }
+.cover .brand .word { font-size: 18pt; margin-left: 0.1in; }
+.cover-title { margin-top: 0.3in; border-left: 5pt solid var(--orange);
+               padding-left: 0.16in; }
+.cover .kicker { text-transform: uppercase; letter-spacing: .08em; font-size: 7.5pt;
+                 font-weight: 700; color: var(--orange-dark); margin: 0 0 0.04in; }
+.cover h1 { font-size: 30pt; line-height: 1.02; font-weight: 800; margin: 0;
+            letter-spacing: -0.02em; }
+.cover .sub { font-size: 10pt; color: var(--muted); margin-top: 0.1in; }
+.cover-fig { width: 2.1in; margin: 0.1in auto 0; }
+.cover-fig svg { width: 2.1in; height: auto; }
+.contents { list-style: none; padding: 0; margin: 0; font-size: 8.5pt; }
+.contents li { display: flex; border-bottom: 0.5pt dotted #B9C3D0; padding: 0.025in 0; }
+.contents li span { flex: 1; }
+.contents li b { font-family: "JetBrains Mono"; color: var(--steel); }
+.cover-foot { display: flex; align-items: center; margin-top: 0.12in; }
+.qr-sm { width: 0.7in; height: 0.7in; margin-right: 0.12in; }
+.cover-foot p { margin: 0; font-size: 8pt; }
+.cover-foot .mono { font-size: 7pt; color: var(--muted); }
+
+/* ---------- legend page ---------- */
+table.legend { width: 100%; border-collapse: collapse; margin: 0 0 0.16in; }
+table.legend th { background: var(--th-bg); text-align: left; font-size: 7.5pt;
+                  padding: 0.04in 0.06in; }
+table.legend td { padding: 0.05in 0.06in; border-bottom: 0.5pt solid var(--border); }
+td.letter { font-family: "JetBrains Mono"; font-weight: 700; font-size: 12pt;
+            color: #fff; background: var(--steel); text-align: center; width: 0.35in; }
+.callout { background: var(--th-bg); border-left: 3pt solid var(--steel-light);
+           padding: 0.08in 0.12in; margin: 0 0 0.12in; }
+.callout.grey { background: #F4F6F9; border-left-color: #B9C3D0; }
+.callout p { margin: 0; }
+
+/* ---------- fitting pages ---------- */
+.two { display: flex; gap: 0.25in; }
+.two .col { flex: 1; min-width: 0; }
+.fig svg { width: 100%; height: auto; max-height: 1.55in; }
+.fig { margin-bottom: 0.04in; }
+.formula { font-family: "JetBrains Mono"; font-size: 6.8pt; color: var(--orange-dark);
+           margin: 0 0 0.08in; height: 0.3in; }
+.note { font-size: 7.8pt; }
+
+table.dims { width: 100%; border-collapse: collapse; line-height: 1.15; }
+table.dims thead th { background: var(--steel); color: #fff; font-size: 7.5pt;
+                      font-weight: 700; padding: 0.03in 0.05in; text-align: right; }
+table.dims thead th:first-child { text-align: left; }
+table.dims thead th span { font-weight: 400; opacity: .8; margin-left: 2pt; font-size: 6.5pt; }
+table.dims tbody th { text-align: left; font-weight: 800; color: var(--steel);
+                      font-size: 9pt; padding: 0.012in 0.05in; }
+table.dims td { padding: 0.012in 0.05in; text-align: right; }
+table.dims td.v { font-size: 9.5pt; font-weight: 700; }
+table.dims td.mm { color: var(--muted); font-size: 7.5pt; }
+table.dims td.heavy { color: var(--orange-dark); font-weight: 700; }
+table.dims tbody tr:nth-child(even), table.grid tbody tr:nth-child(even) { background: var(--row-alt); }
+table.dims tbody tr, table.grid tbody tr { border-bottom: 0.5pt solid var(--border); }
+
+/* ---------- full-width grids ---------- */
+table.grid { width: 100%; border-collapse: collapse; table-layout: fixed; line-height: 1.2; }
+table.grid thead th { background: var(--steel); color: #fff; font-size: 7pt;
+                      padding: 0.04in 0.03in; text-align: right; font-weight: 700;
+                      line-height: 1.15; }
+table.grid thead th span { display: block; font-weight: 400; opacity: .8; }
+table.grid thead th:first-child { text-align: left; }
+table.grid tbody th { text-align: left; font-weight: 800; color: var(--steel);
+                      font-size: 9pt; padding: 0.02in 0.04in; }
+table.grid td { text-align: right; padding: 0.02in 0.04in; font-size: 8.5pt; }
+table.grid td.od { color: var(--muted); }
+table.grid td.dash { color: #A9B2BD; }
+table.sched td { font-size: 9.5pt; padding: 0.035in 0.06in; }
+table.sched td.hv { background: #F8E3D4; color: #8A3700; font-weight: 700; }
+.tag-heavy { background: #F8E3D4; color: #8A3700; font-weight: 700; padding: 0 3pt; }
+table.walls td { font-size: 7.5pt; line-height: 1.1; }
+table.walls td b { display: block; font-weight: 700; font-size: 8pt; }
+table.walls td span { display: block; color: var(--muted); font-size: 6.8pt; }
+table.master td { font-size: 8.5pt; padding: 0.035in 0.04in; }
+table.master thead th { font-size: 6.8pt; }
+
+/* ---------- cut length page ---------- */
+.formula-box { font-family: "JetBrains Mono"; font-weight: 700; font-size: 10pt;
+               background: var(--th-bg); border-left: 3pt solid var(--orange);
+               padding: 0.1in 0.12in; margin: 0 0 0.14in; }
+.example { border: 0.75pt solid var(--border); padding: 0.1in 0.12in; margin-bottom: 0.2in; }
+.example .mono { font-size: 9pt; }
+.lines div { border-bottom: 0.5pt solid #C7CED8; height: 0.3in; }
+
+/* ---------- back cover ---------- */
+.back { text-align: center; padding-top: 0.3in; }
+.back .brand { justify-content: center; }
+.back .brand svg { width: 0.45in; height: 0.45in; }
+.back .brand .word { font-size: 16pt; margin-left: 0.08in; }
+.qr-lg { width: 2in; height: 2in; margin: 0.4in auto 0.1in; display: block; }
+.qr-cap { font-size: 9pt; margin: 0; }
+.qr-sub { color: var(--muted); }
+.prov { text-align: left; margin-top: 0.5in; border-top: 1pt solid var(--border);
+        padding-top: 0.15in; font-size: 7.8pt; }

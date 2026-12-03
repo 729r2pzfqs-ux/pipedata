@@ -1,0 +1,89 @@
+/* 24 x 36 in poster. Body text sized to be read at arm's length on a wall. */
+
+@page {
+  size: 24in 36in;
+  margin: 0.9in 1in 0.8in;
+}
+
+html { font-size: 22pt; }
+
+/* ---------- header ---------- */
+.head {
+  display: flex;
+  align-items: center;
+  border-bottom: 6pt solid var(--steel);
+  padding-bottom: 0.35in;
+  margin-bottom: 0.4in;
+}
+.head .brand svg { width: 1.35in; height: 1.35in; }
+.head .brand .word { font-size: 40pt; margin-left: 0.22in; }
+.head .titles { flex: 1; margin-left: 0.6in; padding-left: 0.6in;
+                border-left: 2pt solid var(--border); }
+.head h1 { font-size: 64pt; font-weight: 800; margin: 0; line-height: 1.02;
+           letter-spacing: -0.02em; color: var(--text); }
+.head .sub { font-size: 22pt; margin: 0.08in 0 0; color: var(--muted); }
+.head .legend { display: flex; flex-direction: column; gap: 0.08in; }
+.chip { color: #fff; font-weight: 700; font-size: 20pt; padding: 0.06in 0.22in;
+        border-radius: 0.08in; text-align: center; min-width: 1.7in; }
+
+/* ---------- table ---------- */
+table.chart { width: 100%; border-collapse: collapse; table-layout: fixed; }
+col.c-nps { width: 2.0in; }
+col.c-od { width: 2.0in; }
+
+thead th { font-weight: 700; text-align: center; }
+thead th span { display: block; font-size: 13pt; font-weight: 500;
+                color: var(--muted); margin-top: 2pt; }
+tr.groups th.sched { color: #fff; font-size: 26pt; padding: 0.1in 0;
+                     border-left: 4pt solid #fff; }
+tr.groups th.nps-h, tr.groups th.od-h { font-size: 22pt; vertical-align: bottom;
+                                        padding-bottom: 0.1in; background: var(--th-bg); }
+tr.cols th { font-size: 17pt; padding: 0.08in 0 0.1in; background: var(--th-bg);
+             border-top: 0 solid; }
+tr.cols th:nth-child(3n+1) { border-left: 4pt solid #fff; }
+
+tbody tr { border-bottom: 1pt solid var(--border); }
+tbody tr:nth-child(even) { background: var(--row-alt); }
+tbody tr:nth-child(4n) { border-bottom: 2pt solid #B9C3D0; }
+
+tbody th.nps { font-size: 34pt; font-weight: 800; color: var(--steel);
+               text-align: left; padding: 0.15in 0 0.15in 0.18in; line-height: 1; }
+tbody th.nps .dn { display: block; font-size: 13pt; font-weight: 600;
+                   color: var(--muted); margin-top: 3pt; letter-spacing: .02em; }
+
+td.num { text-align: right; padding: 0.15in 0.2in 0.15in 0; font-size: 25pt;
+         font-weight: 500; line-height: 1.05; }
+td.num span { display: block; font-size: 13pt; font-weight: 400;
+              color: var(--muted); margin-top: 3pt; }
+td.od { font-weight: 700; }
+td.wall { font-weight: 700; border-left: 4pt solid; }
+td.s40.wall { border-left-color: #2B4C7E; color: #1E3860; }
+td.s80.wall { border-left-color: #A84300; color: #8A3700; }
+td.s160.wall { border-left-color: #1F6B66; color: #17524E; }
+td.none { border-left: 4pt solid #C7CED8; text-align: center; font-family: Inter;
+          font-size: 15pt; color: #8A95A3; }
+td.num sup { font-size: 14pt; color: var(--orange-dark); }
+
+/* tinted columns so each schedule reads as one band */
+td.s40 { background-image: linear-gradient(rgba(43,76,126,.05), rgba(43,76,126,.05)); }
+td.s80 { background-image: linear-gradient(rgba(168,67,0,.05), rgba(168,67,0,.05)); }
+td.s160 { background-image: linear-gradient(rgba(31,107,102,.05), rgba(31,107,102,.05)); }
+
+/* ---------- footer ---------- */
+.foot { display: flex; align-items: flex-start; margin-top: 0.45in;
+        padding-top: 0.35in; border-top: 2pt solid var(--border); }
+.foot .fig { width: 5.2in; }
+.foot .fig svg { width: 5.2in; height: auto; }
+.foot .notes { flex: 1; margin: 0 0.6in; }
+.foot h2 { font-size: 24pt; margin: 0 0 0.08in; color: var(--steel); }
+.foot ul { margin: 0; padding-left: 0.3in; font-size: 16pt; line-height: 1.35; }
+.foot li { margin-bottom: 0.05in; }
+.foot .qr { width: 3.4in; text-align: center; }
+.foot .qr img { width: 3in; height: 3in; margin: 0 auto 0.1in; }
+.foot .qr-label { font-size: 15pt; }
+.foot .qr-sub { font-size: 12pt; color: var(--muted); margin-top: 4pt; }
+
+.legal { display: flex; justify-content: space-between; gap: 0.6in;
+         margin-top: 0.3in; font-size: 12pt; color: var(--muted); }
+.legal b { color: var(--text); }
+.legal span:last-child { white-space: nowrap; }

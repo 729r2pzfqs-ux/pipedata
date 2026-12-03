@@ -1,0 +1,43 @@
+/* Shared print styles for the PipeData printables.
+   Fonts are SIL OFL, embedded from ../fonts. Colours match static/css/style.css. */
+
+@font-face { font-family: Inter; font-weight: 400; src: url(../fonts/Inter-400.ttf); }
+@font-face { font-family: Inter; font-weight: 500; src: url(../fonts/Inter-500.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../fonts/Inter-600.ttf); }
+@font-face { font-family: Inter; font-weight: 700; src: url(../fonts/Inter-700.ttf); }
+@font-face { font-family: Inter; font-weight: 800; src: url(../fonts/Inter-800.ttf); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url(../fonts/JetBrainsMono-400.ttf); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(../fonts/JetBrainsMono-500.ttf); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(../fonts/JetBrainsMono-700.ttf); }
+
+:root {
+  --steel: #2B4C7E;
+  --steel-dark: #1E3860;
+  --steel-light: #3E68A6;
+  --orange: #D35400;
+  --orange-dark: #A84300;
+  --text: #1B2430;
+  --muted: #5B6770;
+  --border: #D3D9E2;
+  --th-bg: #E7EDF5;
+  --row-alt: #F4F6F9;
+}
+
+html { color: var(--text); font-family: Inter, sans-serif; font-weight: 400;
+       -weasy-hyphens: none; }
+body { margin: 0; }
+* { box-sizing: border-box; }
+
+.num, td.num, .mono { font-family: "JetBrains Mono", monospace;
+                      font-variant-numeric: tabular-nums; }
+
+.brand { display: flex; align-items: center; }
+.brand svg { display: block; }
+.brand .word { font-weight: 800; color: var(--steel); letter-spacing: -0.02em; }
+.brand .word .dot { color: var(--orange); }
+
+.qr img { display: block; }
+.qr .qr-label { font-family: "JetBrains Mono", monospace; color: var(--muted); }
+
+.muted { color: var(--muted); }
+.dash { color: #A9B2BD; }

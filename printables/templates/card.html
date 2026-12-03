@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} — PipeData</title>
+<meta name="author" content="PipeData.org">
+<meta name="description" content="{{ subject }}">
+<meta name="generator" content="PipeData build_printables.py">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/card.css">
+</head>
+<body>
+{% for range_label, rows in sides %}
+<section class="side">
+  <header class="head">
+    <div class="brand">{{ logo|safe }}<span class="word">Pipe<span class="dot">Data</span></span></div>
+    <div class="titles">
+      <h1>Flange Bolt Patterns</h1>
+      <p>ASME B16.5 · all flange types · inches</p>
+    </div>
+    <div class="range">{{ range_label }}</div>
+  </header>
+
+  <table class="bolts">
+    <thead>
+      <tr class="groups">
+        <th rowspan="2" class="nps-h">NPS</th>
+        {% for c in classes %}
+        <th colspan="2" style="background: {{ class_colors[c] }}">Class {{ c }}</th>
+        {% endfor %}
+      </tr>
+      <tr class="cols">
+        {% for c in classes %}<th class="bc-h">Bolt circle</th><th class="b-h">Bolts × dia</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <th class="nps">{{ r.nps|nps }}</th>
+        {% for c in r.cells %}
+          {% set k = classes[loop.index0] %}
+          {% if c %}
+          <td class="num bc c{{ k }}">{{ c.bc }}</td>
+          <td class="num b c{{ k }}"><b>{{ c.n }}</b> × {{ c.bolt }}</td>
+          {% else %}
+          <td class="none" colspan="2">—</td>
+          {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <footer class="foot">
+    {% if loop.last %}
+    <div class="qr"><img src="{{ qr }}" alt="QR code"></div>
+    <div class="notes">
+      <p><b>Same bolting, any flange type.</b> Weld neck, slip-on, threaded, socket weld, lap joint and blind flanges of one class and size share the bolt circle and holes.</p>
+      <p><b>Data from pipedata.org</b> — scan for all seven classes, 150 to 2500, and tightening guidance: <span class="mono">{{ qr_label }}</span></p>
+      <p class="legal">Reference only. Confirm against a current copy of ASME B16.5. © {{ year }} PipeData.org · v{{ today }}</p>
+    </div>
+    {% else %}
+    <div class="notes">
+      <p><b>Bolt circle</b> in inches. <b>Bolts × dia</b>: number of studs × nominal stud diameter (in). Bolt holes are ⅛ in larger than the stud. NPS 5 – 24 on the reverse.</p>
+      <p><b>Data from pipedata.org</b> · Class 400 matches Class 600 bolting through NPS 3½.</p>
+    </div>
+    {% endif %}
+  </footer>
+</section>
+{% endfor %}
+</body>
+</html>
