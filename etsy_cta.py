@@ -65,12 +65,15 @@ def render(key):
             f'{second}</p></div></aside>')
 
 
-# Fixed bottom bar for the same product. Hidden until the reader scrolls past the first
+# Fixed top bar for the same product (under a sticky site header, if any; the bottom is
+# left to AdSense anchor ads). Hidden until the reader scrolls past the first
 # screen, hidden again while the box itself is in view; closing it hides it for the rest
 # of the visit (sessionStorage).
 BAR_JS = ("<script>(function(){var b=document.getElementById('wc-bar'),k=document.querySelector('.wc-cta');"
           "if(!b||!k)return;try{if(sessionStorage.getItem('wcBarClosed'))return}catch(e){}"
-          "var s=false,v=false;function u(){b.hidden=!(s&&!v)}"
+          "var h=document.querySelector('header'),s=false,v=false;function u(){b.hidden=!(s&&!v)}"
+          "function p(){var t=0;if(h){var c=getComputedStyle(h).position;if(c==='sticky'||c==='fixed')t=h.offsetHeight}b.style.top=t+'px'}"
+          "p();window.addEventListener('resize',p);"
           "b.querySelector('.wc-bar-x').addEventListener('click',function(){b.parentNode.removeChild(b);"
           "try{sessionStorage.setItem('wcBarClosed','1')}catch(e){}});"
           "function o(){if(!s&&window.scrollY>window.innerHeight*0.6){s=true;u()}}"
