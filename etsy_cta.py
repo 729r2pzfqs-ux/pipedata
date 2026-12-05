@@ -65,6 +65,29 @@ def render(key):
             f'{second}</p></div></aside>')
 
 
+# Fixed bottom bar for the same product. Hidden until the reader scrolls past the first
+# screen, hidden again while the box itself is in view; closing it hides it for the rest
+# of the visit (sessionStorage).
+BAR_JS = ("<script>(function(){var b=document.getElementById('wc-bar'),k=document.querySelector('.wc-cta');"
+          "if(!b||!k)return;try{if(sessionStorage.getItem('wcBarClosed'))return}catch(e){}"
+          "var s=false,v=false;function u(){b.hidden=!(s&&!v)}"
+          "b.querySelector('.wc-bar-x').addEventListener('click',function(){b.parentNode.removeChild(b);"
+          "try{sessionStorage.setItem('wcBarClosed','1')}catch(e){}});"
+          "function o(){if(!s&&window.scrollY>window.innerHeight*0.6){s=true;u()}}"
+          "window.addEventListener('scroll',o,{passive:true});o();"
+          "if('IntersectionObserver' in window)new IntersectionObserver(function(e){v=e[0].isIntersecting;u()}).observe(k)"
+          "})();</script>")
+
+
+def render_bar(key):
+    lid, _img, title, _desc = PRODUCTS[key]
+    return ('<div id="wc-bar" class="wc-bar" hidden><div class="wc-bar-in">'
+            f'<span class="wc-bar-t"><span class="wc-bar-k">Printable version: </span><b>{escape(title)}</b></span>'
+            f'<a class="wc-bar-b" href="{_href(lid)}" target="_blank" rel="noopener">Get it on Etsy</a>'
+            '<button class="wc-bar-x" type="button" aria-label="Close">&times;</button>'
+            f'</div></div>{BAR_JS}')
+
+
 def product_for(path):
     for match, key in RULES:
         if match.endswith('*'):
@@ -77,4 +100,4 @@ def product_for(path):
 
 def cta_for(path):
     key = product_for(path)
-    return render(key) if key else ''
+    return render(key) + render_bar(key) if key else ''

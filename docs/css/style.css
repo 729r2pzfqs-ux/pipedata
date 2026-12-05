@@ -651,3 +651,15 @@ circle.dg-hole.dg-edge { fill: var(--surface); }
 .wc-cta a.wc-s{color:var(--wc-accent,#2B4C7E);font-size:.9rem}
 .wc-cta>div{min-width:0}
 @media (max-width:540px){.wc-cta{gap:.8rem;align-items:flex-start;margin:1.5rem auto}.wc-cta img{width:5.5rem}}
+/* sticky printable bar: shown after the first screen, hidden while the box above is in view */
+.wc-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--wc-accent,#2B4C7E);color:#fff;box-shadow:0 -2px 12px rgba(0,0,0,.18);font-size:.9rem;line-height:1.3}
+.wc-bar[hidden]{display:none}
+.wc-bar-in{max-width:72rem;margin:0 auto;padding:.5rem 1rem;display:flex;align-items:center;gap:.75rem}
+.wc-bar-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-bar-t b{font-weight:700}
+.wc-bar a.wc-bar-b{flex:0 0 auto;padding:.4rem .9rem;border-radius:.35rem;background:#fff;color:var(--wc-accent,#2B4C7E);font-weight:700;text-decoration:none;white-space:nowrap}
+.wc-bar a.wc-bar-b:hover{filter:brightness(.93);color:var(--wc-accent,#2B4C7E)}
+.wc-bar-x{flex:0 0 auto;background:none;border:0;color:rgba(255,255,255,.75);font-size:1.4rem;line-height:1;padding:.1rem .3rem;cursor:pointer}
+.wc-bar-x:hover{color:#fff}
+@media (max-width:540px){.wc-bar-k{display:none}}
+@media print{.wc-bar,.wc-cta{display:none}}
