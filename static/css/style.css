@@ -638,3 +638,16 @@ circle.dg-hole.dg-edge { fill: var(--surface); }
   color: var(--text-muted);
   margin: -.8rem 0 1.6rem;
 }
+/* printable (Etsy) call-to-action */
+.wc-cta{display:flex;gap:1.1rem;align-items:center;max-width:48rem;margin:2rem auto;padding:1rem;border:1px solid #e5e7eb;border-left:4px solid var(--wc-accent,#2B4C7E);border-radius:.6rem;background:#fff;color:#1f2937;font-size:.95rem;line-height:1.5}
+.wc-cta img{flex:0 0 auto;width:9.5rem;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:.4rem;display:block}
+.wc-cta p{margin:0}
+.wc-cta .wc-k{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--wc-accent,#2B4C7E)}
+.wc-cta .wc-t{font-weight:700;font-size:1.05rem;color:#111827;margin:.1rem 0 .2rem}
+.wc-cta .wc-d{color:#4b5563}
+.wc-cta .wc-a{margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center}
+.wc-cta a.wc-b{display:inline-block;padding:.45rem .9rem;border-radius:.4rem;background:var(--wc-accent,#2B4C7E);color:#fff;font-weight:600;text-decoration:none}
+.wc-cta a.wc-b:hover{filter:brightness(.92);color:#fff}
+.wc-cta a.wc-s{color:var(--wc-accent,#2B4C7E);font-size:.9rem}
+.wc-cta>div{min-width:0}
+@media (max-width:540px){.wc-cta{gap:.8rem;align-items:flex-start;margin:1.5rem auto}.wc-cta img{width:5.5rem}}

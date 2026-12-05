@@ -20,6 +20,8 @@ import shutil
 import sys
 import urllib.parse
 from collections import defaultdict
+
+from etsy_cta import cta_for
 from datetime import date
 from fractions import Fraction
 
@@ -707,7 +709,7 @@ def page_rules(path):
 
 def page_extras(path):
     keys, links = page_rules(path)
-    out = ""
+    out = cta_for(path)
     if links:
         cards = "".join(
             f'<a class="card" href="{esc(u)}" rel="noopener">'
@@ -10274,6 +10276,7 @@ def privacy_page():
             "Amazon's own privacy notice and cookies apply. No product is "
             "endorsed or tested by PipeData, and the commission has no "
             "bearing on the data pages.</p>"
+            + "<h2>Printable charts</h2><p>Some pages link to printable versions of our charts, sold as PDF downloads in our Etsy shop, WorkshopCharts. The links carry no tracking parameters. Following one takes you to etsy.com, where Etsy's own privacy policy and cookies apply, and any purchase is handled entirely by Etsy: we never see your payment details.</p>"
             + "<h2>Fonts</h2>" + fonts
             + "<h2>What we never collect</h2>"
             "<p>There are no accounts, no logins and no forms on this site. We "
