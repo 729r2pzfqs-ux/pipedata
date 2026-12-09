@@ -663,3 +663,11 @@ circle.dg-hole.dg-edge { fill: var(--surface); }
 .wc-bar-x:hover{color:#fff}
 @media (max-width:540px){.wc-bar-k{display:none}}
 @media print{.wc-bar,.wc-cta{display:none}}
+
+.wc-cta a.wc-b.wc-b2{background:transparent;color:var(--wc-accent,#2B4C7E);box-shadow:inset 0 0 0 1.5px var(--wc-accent,#2B4C7E)}
+.wc-cta a.wc-b.wc-b2:hover{filter:none;background:rgba(0,0,0,.05);color:var(--wc-accent,#2B4C7E)}
+
+.wc-bar a.wc-bar-p{flex:0 0 auto;padding:.4rem .9rem;border-radius:.35rem;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.wc-bar a.wc-bar-p:hover{background:rgba(255,255,255,.12);color:#fff}
+.wc-bar-ps{display:none}
+@media (max-width:540px){.wc-bar-pl{display:none}.wc-bar-ps{display:inline}.wc-bar a.wc-bar-p{padding:.4rem .1rem;box-shadow:none;text-decoration:underline}.wc-bar-in{gap:.5rem}.wc-bar-in:has(.wc-bar-p) .wc-bar-t{display:none}.wc-bar-in:has(.wc-bar-p) .wc-bar-b{margin-left:auto}}

@@ -22,6 +22,8 @@ PRODUCTS = {
                'for less than buying them separately.'),
 }
 BUNDLE = 'bundle'
+# Physical (Printful) poster listings for the same chart: product key -> Etsy listing id
+PRINTED = {'poster': '4636420218'}
 # (match, product key): match is an exact path ('/x/') or a prefix ending in '*'
 RULES = [
     ('/', 'bundle'),
@@ -50,6 +52,14 @@ def _href(listing_id):
 
 def render(key):
     lid, img, title, desc = PRODUCTS[key]
+    if key in PRINTED:
+        kicker, buy = 'Printable or printed', 'Get the PDF'
+        how = 'Instant PDF download, or order it printed and shipped, from our Etsy shop.'
+        printed = (f'<a class="wc-b wc-b2" href="{_href(PRINTED[key])}" target="_blank" rel="noopener">'
+                   'Order it printed</a>')
+    else:
+        kicker, buy, how, printed = ('Printable version', 'Get it on Etsy',
+                                     'Instant PDF download from our Etsy shop.', '')
     if key == BUNDLE:
         second = f'<a class="wc-s" href="{SHOP}" target="_blank" rel="noopener">See every chart in the shop</a>'
     else:
@@ -58,11 +68,11 @@ def render(key):
                   'Or get all three charts in the bundle</a>')
     return ('<aside class="wc-cta" aria-label="Printable version">'
             f'<img src="{IMG_BASE}/{img}.webp" alt="{escape(title)}" width="480" height="360" loading="lazy">'
-            '<div><p class="wc-k">Printable version</p>'
+            f'<div><p class="wc-k">{kicker}</p>'
             f'<p class="wc-t">{escape(title)}</p>'
-            f'<p class="wc-d">{escape(desc)} Instant PDF download from our Etsy shop.</p>'
-            f'<p class="wc-a"><a class="wc-b" href="{_href(lid)}" target="_blank" rel="noopener">Get it on Etsy</a>'
-            f'{second}</p></div></aside>')
+            f'<p class="wc-d">{escape(desc)} {how}</p>'
+            f'<p class="wc-a"><a class="wc-b" href="{_href(lid)}" target="_blank" rel="noopener">{buy}</a>'
+            f'{printed}{second}</p></div></aside>')
 
 
 # Fixed top bar for the same product. It sits just under the site header while the header
@@ -86,8 +96,12 @@ BAR_JS = ("<script>(function(){var b=document.getElementById('wc-bar'),k=documen
 def render_bar(key):
     lid, _img, title, _desc = PRODUCTS[key]
     return ('<div id="wc-bar" class="wc-bar" hidden><div class="wc-bar-in">'
-            f'<span class="wc-bar-t"><span class="wc-bar-k">Printable version: </span><b>{escape(title)}</b></span>'
-            f'<a class="wc-bar-b" href="{_href(lid)}" target="_blank" rel="noopener">Get it on Etsy</a>'
+            f'<span class="wc-bar-t"><span class="wc-bar-k">{"Printable or printed" if key in PRINTED else "Printable version"}: </span><b>{escape(title)}</b></span>'
+            f'<a class="wc-bar-b" href="{_href(lid)}" target="_blank" rel="noopener">'
+            f'{"Get the PDF" if key in PRINTED else "Get it on Etsy"}</a>'
+            + (f'<a class="wc-bar-p" href="{_href(PRINTED[key])}" target="_blank" rel="noopener">'
+               '<span class="wc-bar-pl">Order it printed</span><span class="wc-bar-ps">Printed poster →</span></a>'
+               if key in PRINTED else '') +
             '<button class="wc-bar-x" type="button" aria-label="Close">&times;</button>'
             f'</div></div>{BAR_JS}')
 
