@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Calculators: Weight, Flow, Wall | PipeData</title>
+<meta name="description" content="Free piping calculators for pipe weight, line size from flow rate, and wall thickness from pressure, using the ASME B36.10 and B36.19 pipe tables.">
+<link rel="canonical" href="https://pipedata.org/calculators/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pipe Calculators: Weight, Flow, Wall | PipeData">
+<meta property="og:description" content="Free piping calculators for pipe weight, line size from flow rate, and wall thickness from pressure, using the ASME B36.10 and B36.19 pipe tables.">
+<meta property="og:url" content="https://pipedata.org/calculators/">
+<meta property="og:site_name" content="PipeData">
+<meta property="og:image" content="https://pipedata.org/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B4C7E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/style.css?v=60aa764ad8">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pipedata.org/"},{"@type":"ListItem","position":2,"name":"Calculators"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Piping calculators","numberOfItems":3,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://pipedata.org/calculators/pipe-weight/","name":"Pipe Weight Calculator"},{"@type":"ListItem","position":2,"url":"https://pipedata.org/calculators/pipe-flow/","name":"Pipe Size and Flow Calculator"},{"@type":"ListItem","position":3,"url":"https://pipedata.org/calculators/pipe-wall-thickness/","name":"Pipe Wall Thickness and Pressure Calculator"}]}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'denied','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','wait_for_update':500,'region':['BE','BG','CZ','DK','DE','EE','IE','GR','ES','FR','HR','IT','CY','LV','LT','LU','HU','MT','NL','AT','PL','PT','RO','SI','SK','FI','SE','GB','CH','IS','LI','NO']});gtag('consent','default',{'analytics_storage':'granted','ad_storage':'granted','ad_user_data':'granted','ad_personalization':'granted'});</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5861928596436289" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YQ4MS7NNDS"></script>
+<script>gtag('js',new Date());gtag('config','G-YQ4MS7NNDS');</script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="VClhZ0gJ5Zmb8aN8g5YR1Q" async></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="20" width="56" height="24" rx="3" fill="#fff" opacity=".92"/><rect x="4" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="52" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="12" y="27" width="40" height="10" rx="2" fill="#2B4C7E"/></svg><span>Pipe<span class="dot">Data</span></span></a>
+    <nav class="site-nav">
+      <a href="/pipes/">Pipe</a>
+      <a href="/flanges/">Flanges</a>
+      <a href="/fittings/">Fittings</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/calculators/">Calculators</a>
+      <a href="/reference/">Reference</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><div class="wrap"><ol><li><a href="/">Home</a></li><li><span aria-current="page">Calculators</span></li></ol></div></nav><div class="wrap"><div class="page-head"><h1>Piping Calculators</h1><p class="lede">Weight, line size and wall thickness, worked from the same pipe tables as the rest of the site.</p></div><div class="grid"><a class="card" href="/calculators/pipe-weight/"><span class="card-title">Pipe Weight Calculator</span><span class="card-meta">Weight, contents and surface area</span></a><a class="card" href="/calculators/pipe-flow/"><span class="card-title">Pipe Size and Flow Calculator</span><span class="card-meta">Flow to NPS, velocity and friction loss</span></a><a class="card" href="/calculators/pipe-wall-thickness/"><span class="card-title">Pipe Wall Thickness and Pressure Calculator</span><span class="card-meta">Schedule for a pressure, pressure for a schedule</span></a></div><h2>Which one to start with</h2><p>A new line is normally worked out in one order. The flow fixes the bore, so start with the <a href="/calculators/pipe-flow/">size and flow calculator</a>. The design pressure then fixes the wall, which is the <a href="/calculators/pipe-wall-thickness/">wall thickness calculator</a>. If the wall comes out heavy, go back and check the flow again, because the bore has become smaller. The <a href="/calculators/pipe-weight/">weight calculator</a> comes last, for the supports, the lifting plan and the freight.</p><h2>What they have in common</h2><ul><li><strong>Real pipe.</strong> You choose a nominal size and a schedule, and the calculator looks up the diameter and the wall. The usual mistake with a general-purpose calculator is to type 4 for the diameter of NPS 4 pipe, which is 4.500 in across.</li><li><strong>The formula is on the page.</strong> So are the assumptions and the point at which the method stops being valid.</li><li><strong>Nothing you enter is sent to us.</strong> The arithmetic runs in your browser.</li></ul><h2>How they are checked</h2><p>Each formula is written twice, once in the program that builds the site and once in the script that runs on the page. The two have been compared over several thousand combinations of size, schedule and input, and they agree. That catches a slip in the arithmetic. It does not make the result a design: the inputs and the judgement are yours.</p><div class="callout"><p>For the reasoning behind the numbers, see the <a href="/guides/">guides</a>. To look a dimension up instead of calculating one, start from the <a href="/pipes/">pipe size pages</a>.</p></div></div></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div>
+        <h3>Pipe</h3>
+        <ul>
+          <li><a href="/pipes/">All NPS sizes</a></li>
+          <li><a href="/pipes/schedule-40/">Schedule 40</a></li>
+          <li><a href="/pipes/schedule-80/">Schedule 80</a></li>
+          <li><a href="/reference/pipe-weight-chart/">Weight chart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Flanges &amp; fittings</h3>
+        <ul>
+          <li><a href="/flanges/weld-neck/">Weld neck</a></li>
+          <li><a href="/flanges/blind/">Blind</a></li>
+          <li><a href="/flanges/large/">Large diameter (B16.47)</a></li>
+          <li><a href="/fittings/90-degree-elbow/">90° LR elbow</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Compare</h3>
+        <ul>
+          <li><a href="/compare/">All comparisons</a></li>
+          <li><a href="/compare/schedule-40-vs-schedule-80/">Sch 40 vs Sch 80</a></li>
+          <li><a href="/compare/class-150-vs-class-300/">Class 150 vs 300</a></li>
+          <li><a href="/compare/weld-neck-vs-slip-on-flange/">Weld neck vs slip-on</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Guides</h3>
+        <ul>
+          <li><a href="/guides/">All guides</a></li>
+          <li><a href="/guides/pipe-sizing/">Pipe sizing</a></li>
+          <li><a href="/guides/pipe-wall-thickness-calculation/">Wall thickness</a></li>
+          <li><a href="/guides/flange-bolt-torque/">Bolt torque</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul>
+          <li><a href="/calculators/pipe-weight/">Pipe weight</a></li>
+          <li><a href="/calculators/pipe-flow/">Pipe size and flow</a></li>
+          <li><a href="/calculators/pipe-wall-thickness/">Wall thickness</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reference</h3>
+        <ul>
+          <li><a href="/reference/nps-dn-conversion/">NPS to DN</a></li>
+          <li><a href="/reference/schedule-chart/">Schedule chart</a></li>
+          <li><a href="/reference/pressure-temperature-ratings/">P-T ratings</a></li>
+          <li><a href="/reference/material-grades/">Material grades</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <p><strong>Reference only.</strong> PipeData reproduces dimensional and rating
+      data from published industry standards for quick lookup. It is not a substitute
+      for the standards themselves. Confirm every dimension against a current copy of
+      the governing ASME, ASTM or API document before fabrication, procurement or
+      design. PipeData is an independent project and is not affiliated with ASME,
+      ASTM, API or MSS.</p>
+      <p>© 2026 PipeData.org · <!--email_off--><a href="mailto:info&#64;pipedata&#46;org">info&#64;pipedata&#46;org</a><!--/email_off--></p>
+    </div>
+  </div>
+</footer>
+<script src="/js/search.js?v=55fd0a7961" defer></script>
+</body>
+</html>
