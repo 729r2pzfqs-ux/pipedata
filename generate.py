@@ -21,6 +21,7 @@ import sys
 import urllib.parse
 from collections import defaultdict
 
+import calc
 from etsy_cta import cta_for
 from datetime import date
 from fractions import Fraction
@@ -55,6 +56,25 @@ CONTENT_PUBLISHED = "2026-07-22"
 CONTENT_UPDATED = "2026-09-28"
 EDITORIAL = "PipeData Editorial"
 
+# Pages written or changed after the site-wide dates above: path -> (first
+# published, last updated). None keeps the site-wide published date. A page
+# goes here instead of moving CONTENT_UPDATED, which would claim that all the
+# others had changed too.
+_DEC31 = "2026-12-31"
+PAGE_DATES = {
+    **{u: (_DEC31, _DEC31) for u in (
+        "/calculators/", "/calculators/pipe-weight/",
+        "/calculators/pipe-flow/", "/calculators/pipe-wall-thickness/",
+        "/guides/pipe-friction-loss/", "/guides/pipe-support-spacing/",
+        "/guides/identify-pipe-size/", "/guides/pipe-cut-length/")},
+    **{u: (None, _DEC31) for u in ("/", "/guides/", "/about/", "/privacy/")},
+}
+
+
+def page_dates(url):
+    pub, upd = PAGE_DATES.get(url, (None, None))
+    return pub or CONTENT_PUBLISHED, upd or CONTENT_UPDATED
+
 
 def _asset_version(*parts):
     """Short content hash, appended to an asset URL so that a changed file is
@@ -67,6 +87,7 @@ def _asset_version(*parts):
 
 CSS_V = _asset_version("css", "style.css")
 JS_V = _asset_version("js", "search.js")
+CALC_V = _asset_version("js", "calculators.js")
 
 # Set to a real "G-..." measurement ID to switch analytics on. Left empty the
 # snippet is omitted entirely rather than shipped dead: a placeholder ID still
@@ -470,6 +491,7 @@ def head(title, desc, path, ld=None, og_type="website", noindex=False,
       <a href="/fittings/">Fittings</a>
       <a href="/compare/">Compare</a>
       <a href="/guides/">Guides</a>
+      <a href="/calculators/">Calculators</a>
       <a href="/reference/">Reference</a>
       <a href="/about/">About</a>
     </nav>
@@ -518,6 +540,14 @@ def foot():
           <li><a href="/guides/pipe-sizing/">Pipe sizing</a></li>
           <li><a href="/guides/pipe-wall-thickness-calculation/">Wall thickness</a></li>
           <li><a href="/guides/flange-bolt-torque/">Bolt torque</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul>
+          <li><a href="/calculators/pipe-weight/">Pipe weight</a></li>
+          <li><a href="/calculators/pipe-flow/">Pipe size and flow</a></li>
+          <li><a href="/calculators/pipe-wall-thickness/">Wall thickness</a></li>
         </ul>
       </div>
       <div>
@@ -839,6 +869,30 @@ def folded_into(parent_url, parent_label, what):
 # comparison and guide pages, so this cannot be read off COMPARE_PAGES and
 # GUIDE_PAGES; audit_links() fails the build if an entry here stops resolving.
 READING = {
+    "/calculators/pipe-weight/": (
+        "Pipe weight calculator",
+        "Weight of a run or a bundle, empty and full."),
+    "/calculators/pipe-flow/": (
+        "Pipe size and flow calculator",
+        "Smallest size for a flow, with the friction loss."),
+    "/calculators/pipe-wall-thickness/": (
+        "Wall thickness and pressure calculator",
+        "Lightest schedule for a pressure, and what each wall holds."),
+    "/reference/pipe-weight-chart/": (
+        "Pipe weight chart",
+        "Weight per foot of every size in the common schedules."),
+    "/guides/pipe-friction-loss/": (
+        "Friction loss in steel pipe",
+        "Pressure used up by the pipe, the fittings and the height."),
+    "/guides/pipe-support-spacing/": (
+        "Pipe support spacing",
+        "How far apart to support a line, and what sets the limit."),
+    "/guides/identify-pipe-size/": (
+        "How to identify pipe size and schedule",
+        "Name an unknown pipe from its circumference and wall."),
+    "/guides/pipe-cut-length/": (
+        "Pipe cut length and fitting take-offs",
+        "From the drawing dimension to the length to cut."),
     "/guides/pipe-sizing/": (
         "Pipe sizing by flow rate and velocity",
         "Turn a flow rate into a line size using velocity limits."),
@@ -1056,13 +1110,14 @@ def long_date(iso):
     return f"{d} {date(y, m, d).strftime('%B')} {y}"
 
 
-def byline():
-    return ('<p class="byline">By ' + esc(EDITORIAL)
-            + f' · Published <time datetime="{CONTENT_PUBLISHED}">'
-            f'{long_date(CONTENT_PUBLISHED)}</time>'
-            f' · Updated <time datetime="{CONTENT_UPDATED}">'
-            f'{long_date(CONTENT_UPDATED)}</time>'
-            ' · <a href="/about/#method">How the figures are checked</a></p>')
+def byline(url):
+    pub, upd = page_dates(url)
+    out = (f'<p class="byline">By {esc(EDITORIAL)} · Published '
+           f'<time datetime="{pub}">{long_date(pub)}</time>')
+    if upd != pub:
+        out += f' · Updated <time datetime="{upd}">{long_date(upd)}</time>'
+    return out + (' · <a href="/about/#method">How the figures are checked'
+                  '</a></p>')
 
 
 PUBLISHER_LD = {
@@ -1090,8 +1145,8 @@ def article_ld(url, headline, desc, section):
         "mainEntityOfPage": {"@type": "WebPage", "@id": SITE + url},
         "url": SITE + url,
         "image": SITE + "/og-default.png",
-        "datePublished": CONTENT_PUBLISHED,
-        "dateModified": CONTENT_UPDATED,
+        "datePublished": page_dates(url)[0],
+        "dateModified": page_dates(url)[1],
         "author": {"@type": "Organization", "name": EDITORIAL,
                    "url": SITE + "/about/"},
         "publisher": PUBLISHER_LD,
@@ -1411,7 +1466,8 @@ def pipe_page(s, pipes, sizes_by_slug, b165, fittings):
         '<p>The method behind both halves of that table is set out in the '
         '<a href="/guides/pipe-sizing/">pipe sizing guide</a> and the '
         '<a href="/guides/pipe-wall-thickness-calculation/">wall thickness '
-        'guide</a>, each with a worked example.</p>',
+        'guide</a>, each with a worked example.</p>'
+        + ("" if trade else calc_links(nps, s["slug"])),
     ]
 
     # ---- flanges in this size (folded in from the flange size pages) ----
@@ -4413,7 +4469,9 @@ def ref_weight_chart(pipes):
             "both in inches. The constant folds in the density of carbon steel, "
             "0.2836 lb/in³, and the conversion from inches to feet. For "
             "stainless multiply by about 1.015, and for the metric equivalent "
-            "multiply lb/ft by 1.48816 to get kg/m.</p>"
+            "multiply lb/ft by 1.48816 to get kg/m. The "
+            '<a href="/calculators/pipe-weight/">pipe weight calculator</a> '
+            "does this for a whole run.</p>"
             "<h2>What the number does not include</h2>"
             "<p>This is bare pipe. A real line weighs more: contents, "
             "insulation, cladding, coating, lining, flanges, valves and the "
@@ -5087,7 +5145,7 @@ def _section_page(section_slug, section_name, registry, slug, title, desc, h1,
         ld.append(fl)
     body = (crumb_html + '<div class="wrap">'
             f'<div class="page-head"><h1>{esc(h1)}</h1>'
-            f'<p class="lede">{lede}</p>' + byline() + '</div>'
+            f'<p class="lede">{lede}</p>' + byline(url) + '</div>'
             + (before_first_h2(body_html, ARTICLE_FIGS[url]())
                if url in ARTICLE_FIGS else body_html)
             + extra + "</div>")
@@ -7931,7 +7989,9 @@ def guide_pipe_sizing(pipes):
             "thumb, anything over a few hundred feet should be checked on "
             "pressure drop, and anything feeding a pump or a control valve "
             "should be checked regardless of length.</p>"
-            + '<div class="callout"><p>See also: '
+            + '<div class="callout"><p>Run your own figures in the '
+            '<a href="/calculators/pipe-flow/">pipe size and flow '
+            'calculator</a>. See also: '
             '<a href="/pipes/schedule-40/">Schedule 40 dimensions</a> · '
             '<a href="/reference/pipe-weight-chart/">pipe weight chart</a> · '
             '<a href="/compare/schedule-40-vs-schedule-80/">how schedule '
@@ -8285,7 +8345,9 @@ def guide_wall_thickness(pipes):
             "seismic, and any external pressure. On a large-diameter thin-wall "
             "line, collapse under vacuum or under burial load frequently "
             "governs over internal pressure entirely.</p>"
-            + '<div class="callout"><p>See also: '
+            + '<div class="callout"><p>Run your own figures in the '
+            '<a href="/calculators/pipe-wall-thickness/">wall thickness '
+            'calculator</a>. See also: '
             '<a href="/reference/schedule-chart/">schedule chart</a> · '
             '<a href="/compare/seamless-vs-welded-pipe/">joint factor E</a> · '
             '<a href="/reference/material-grades/">material grades</a> · '
@@ -9383,6 +9445,1260 @@ def guide_end_connections(pipes):
 # section index pages
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# calculators
+# --------------------------------------------------------------------------
+
+CALC_PAGES = []
+
+
+def grouped_num(v, dp=0):
+    return f"{v:,.{dp}f}"
+
+
+def calc_sizes(pipes, ss):
+    """Every B36.10 size with its B36.10 and B36.19 walls, as the script and
+    the opening results both read them."""
+    out = []
+    for s in pipes["sizes"]:
+        walls = [[k, s["walls"][k]] for k in pipes["schedule_order"]
+                 if k in s["walls"]]
+        walls += [[k, t] for k, t in ss["sizes"].get(s["nps"], {}).items()]
+        out.append({"n": s["nps"], "o": s["od"], "w": walls,
+                    "odd": s["nps"] in ODD_SIZES})
+    return out
+
+
+def wall_groups(size):
+    """Distinct walls of a size, lightest first: [(label, [keys], t)]."""
+    by_t = {}
+    for k, t in size["w"]:
+        by_t.setdefault(t, []).append(k)
+    return [(" / ".join(("Sch " + k) if k[0].isdigit() else k for k in ks),
+             ks, t) for t, ks in sorted(by_t.items())]
+
+
+def field(name, label, control):
+    return (f'<div class="calc-field"><label for="f-{name}">{label}</label>'
+            f'{control}</div>')
+
+
+def num_input(name, label, value):
+    return (f'<input id="f-{name}" name="{name}" type="text" '
+            f'inputmode="decimal" autocomplete="off" value="{value}" '
+            f'data-label="{esc(label)}">')
+
+
+def select(name, options, chosen, aria=None):
+    """options: [(value, text)] or [(value, text, extra attributes)]."""
+    opts = "".join(
+        f'<option value="{esc(o[0])}"{o[2] if len(o) > 2 else ""}'
+        f'{" selected" if o[0] == chosen else ""}>{esc(o[1])}</option>'
+        for o in options)
+    idattr = f'aria-label="{esc(aria)}"' if aria else f'id="f-{name}"'
+    return f'<select {idattr} name="{name}">{opts}</select>'
+
+
+def nps_field(sizes, chosen):
+    return field("nps", "Pipe size", select(
+        "nps", [(s["n"], f'NPS {s["n"]}') for s in sizes], chosen))
+
+
+def pair(a, b):
+    return f'<div class="calc-pair">{a}{b}</div>'
+
+
+def yes_no(ok):
+    return ('<span class="yes">Yes</span>' if ok
+            else '<span class="na">No</span>')
+
+
+def calc_table(headers, rows, caption):
+    """rows: [(is_pick, [cells])]. Same markup the script writes."""
+    trs = "".join(
+        f'<tr{" class=" + chr(34) + "pick" + chr(34) if p else ""}>'
+        + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
+        for p, cells in rows)
+    heads = "".join(f'<th scope="col">{h}</th>' for h in headers)
+    return (f'{ZONE_DIV}<table class="specs"><caption>{caption}</caption>'
+            f'<thead><tr>{heads}</tr></thead>'
+            f'<tbody id="calc-rows">{trs}</tbody></table></div>')
+
+
+def calculator(kind, slug, title, desc, h1, lede, sizes, fields, say, out,
+               table_html, body_html, faq_pairs, card_meta):
+    """Emit a /calculators/<slug>/ page.
+
+    `say` and `out` are the result for the values the form opens with, worked
+    out here by calc.py, so the page carries an answer before any script runs.
+    """
+    url = f"/calculators/{slug}/"
+    crumb_html, crumb_ld = crumbs([("Home", "/"),
+                                   ("Calculators", "/calculators/"),
+                                   (h1, None)])
+    faq_html, faq_ld = faq(faq_pairs)
+    app_ld = {
+        "@context": "https://schema.org", "@type": "WebApplication",
+        "name": h1, "url": SITE + url, "description": desc,
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any", "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": True, "inLanguage": "en",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "publisher": PUBLISHER_LD,
+    }
+    data = json.dumps(sizes, separators=(",", ":"))
+    body = (crumb_html + '<div class="wrap">'
+            f'<div class="page-head"><h1>{esc(h1)}</h1>'
+            f'<p class="lede">{lede}</p>{byline(url)}</div>'
+            f'<form class="calc" id="calc" data-kind="{kind}">'
+            f'<div class="calc-fields">{fields}</div></form>'
+            '<noscript><p class="callout">The calculator needs JavaScript. '
+            'The result below is for the values shown in the form; the '
+            'formula and the tables further down work without it.</p>'
+            '</noscript>'
+            f'<p class="calc-say" id="calc-say" aria-live="polite">{say}</p>'
+            '<dl class="facts" id="calc-out">'
+            + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in out)
+            + "</dl>" + table_html + body_html + faq_html + "</div>"
+            f'<script type="application/json" id="pipe-data">{data}</script>'
+            f'<script src="/js/calculators.js?v={CALC_V}" defer></script>')
+    page(url, title, desc, body, ld=[crumb_ld, app_ld, faq_ld])
+    CALC_PAGES.append((h1, url, card_meta))
+    index_entry(h1, url, card_meta)
+
+
+def calc_links(nps, slug):
+    """Line on a pipe size page that opens each calculator on that size."""
+    return (f'<p class="calc-links">Work it out for your own line: '
+            f'<a href="/calculators/pipe-weight/#nps={slug}">weight of a run '
+            f'of NPS {esc(nps)}</a>, '
+            f'<a href="/calculators/pipe-wall-thickness/#nps={slug}">wall for '
+            'a pressure</a> or '
+            '<a href="/calculators/pipe-flow/">size for a flow</a>.</p>')
+
+
+def calc_weight(sizes):
+    size = next(s for s in sizes if s["n"] == "4")
+    groups = wall_groups(size)
+    name, _, t = next(g for g in groups if "40" in g[1])
+    od, d, ft = size["o"], calc.bore(size["o"], next(
+        g[2] for g in groups if "40" in g[1])), 20.0 * 10
+    w = calc.weight(od, t)
+    fill = calc.gallons_per_ft(d) * calc.WATER_LB_GAL
+    lb = 0.45359237
+    say = (f"<strong>{grouped_num(w * ft)} lb ({grouped_num(w * ft * lb)} kg)"
+           f"</strong> empty for {ft:.1f} ft of NPS 4 {name} pipe.")
+    gal_ = calc.gallons_per_ft(d) * ft
+    surf = math.pi * od / 12 * ft
+    out = [
+        ("Weight per foot", f"{w:.2f} lb/ft"),
+        ("Weight per metre", f"{w * LBFT_TO_KGM:.2f} kg/m"),
+        ("Contents per foot", f"{fill:.2f} lb/ft"),
+        ("Full, per foot", f"{w + fill:.2f} lb/ft"),
+        ("Total, full", f"{grouped_num((w + fill) * ft)} lb "
+                        f"({grouped_num((w + fill) * ft * lb)} kg)"),
+        ("Volume held", f"{grouped_num(gal_, 1)} US gal "
+                        f"({grouped_num(gal_ * 3.785411784)} L)"),
+        ("Outside surface", f"{grouped_num(surf, 1)} ft² "
+                            f"({grouped_num(surf * 0.09290304, 1)} m²)"),
+    ]
+    wall_opts = [(str(g[2]), f"{g[0]} — {g[2]:.3f} in",
+                  f' data-name="{esc(g[0])}" data-k="{g[1][0]}"')
+                 for g in groups]
+    fields = (
+        nps_field(sizes, "4")
+        + field("wall", "Schedule and wall", select("wall", wall_opts, str(t)))
+        + field("mat", "Material", select("mat", [
+            ("1", "Carbon or low-alloy steel"),
+            ("1.015", "Austenitic stainless (304, 316)")], "1"))
+        + field("piece", "Length of each piece",
+                pair(num_input("piece", "Length of each piece", "20"),
+                     select("lunit", [("ft", "ft"), ("m", "m")], "ft",
+                            "Length unit")))
+        + field("qty", "Number of pieces",
+                num_input("qty", "Number of pieces", "10"))
+        + field("sg", "Contents, specific gravity",
+                num_input("sg", "Contents, specific gravity", "1.0")))
+
+    # How much of the full weight is water, at both ends of the range.
+    def share(nps, k):
+        s = next(x for x in sizes if x["n"] == nps)
+        t_ = dict((a, b) for a, b in s["w"])[k]
+        ws = calc.weight(s["o"], t_)
+        wf = calc.gallons_per_ft(calc.bore(s["o"], t_)) * calc.WATER_LB_GAL
+        return ws, wf, 100 * wf / (ws + wf)
+    rows = []
+    for nps in ("2", "4", "6", "8", "12", "16", "24"):
+        a, b, c = share(nps, "STD")
+        rows.append([f'<strong><a href="/pipes/nps-{nps}/">NPS {nps}</a>'
+                     "</strong>", f"{a:.1f} lb/ft", f"{b:.1f} lb/ft",
+                     f"{a + b:.1f} lb/ft", f"{c:.0f}%",
+                     f"{grouped_num((a + b) * 20)} lb"])
+    small, big = share("2", "STD")[2], share("24", "STD")[2]
+
+    body = (
+        "<h2>What the result includes</h2>"
+        "<p>The empty weight is plain-end pipe: the steel between two square "
+        "cuts, with no couplings, flanges, coating or insulation. It uses "
+        "the nominal wall, so a delivered bundle will not match it exactly. "
+        "Mills work to a tolerance on both wall and weight, and freight is "
+        "charged on what the scale says.</p>"
+        '<p class="formula">w (lb/ft) = 10.69 × t × (OD − t)</p>'
+        f"<p>For the values the form opens with, that is 10.69 × {t:.3f} × "
+        f"({od:.3f} − {t:.3f}) = {w:.2f} lb/ft, and {ft:.0f} ft of it comes "
+        f"to {grouped_num(w * ft)} lb. Austenitic stainless is slightly "
+        "denser than carbon steel, so that option multiplies the result by "
+        "1.015.</p>"
+        "<h2>Why the full weight matters</h2>"
+        "<p>Lifting and freight use the empty weight. Supports, hangers and "
+        "racks have to carry the line full, and most lines are full of water "
+        "at least once, for the hydrostatic test. The share of the load that "
+        f"is water grows with size: in standard weight pipe it is {small:.0f}% "
+        f"of the total at NPS 2 and {big:.0f}% at NPS 24.</p>"
+        + table(["Size, STD wall", "Steel", "Water", "Full", "Water share",
+                 "20 ft length, full"], rows,
+                caption="Standard weight pipe, empty and full of water.",
+                note="Fresh water at 8.3454 lb per US gallon. Set the "
+                     "specific gravity in the form for anything else; 0 "
+                     "gives a gas-filled line.")
+        + "<h2>Outside surface</h2>"
+        "<p>The surface figure is for paint, coating or cladding quantities. "
+        "It is the bare cylinder, π × OD × length. Add for flanges and "
+        "fittings, and use the outside diameter over the insulation if it is "
+        "the cladding you are buying.</p>"
+        + reading(["/reference/pipe-weight-chart/",
+                   "/guides/pipe-support-spacing/",
+                   "/guides/hydrostatic-test-pressure/"], "Related pages"))
+    q = [
+        ("How do I convert the weight to kilograms per metre?",
+         "<p>Multiply pounds per foot by 1.48816. The calculator shows both.</p>"),
+        ("Can I use it for stainless pipe?",
+         "<p>Yes. Choose austenitic stainless and, where the size has them, "
+         "one of the 5S, 10S, 40S or 80S walls from ASME B36.19. Those "
+         "appear in the wall list beside the B36.10 schedules.</p>"),
+        ("Why do two schedules share one entry in the list?",
+         "<p>Because they are the same wall. In NPS 4, Schedule 40, STD and "
+         "40S are all 0.237 in, so they weigh the same and are listed "
+         "together.</p>"),
+        ("Does it allow for threads or couplings?",
+         "<p>No. Threaded and coupled pipe is slightly different in weight "
+         "from plain-end pipe, and the makers publish it separately.</p>"),
+    ]
+    calculator(
+        "weight", "pipe-weight",
+        "Pipe Weight Calculator: Empty and Full | PipeData",
+        "Work out the weight of steel pipe by size, schedule, length and "
+        "quantity, empty or full, with volume and surface area. Carbon and "
+        "stainless, lb and kg.",
+        "Pipe Weight Calculator",
+        "Total weight of a run or a bundle of pipe, empty and full, for every "
+        "ASME B36.10 and B36.19 wall from NPS 1/8 to NPS 36.",
+        sizes, fields, say, out, "", body, q,
+        "Weight, contents and surface area")
+
+
+def calc_flow(sizes):
+    q_, vmax, eps = 400.0, 8.0, calc.ROUGHNESS["steel"]
+    rho, cp = calc.WATER[60]
+    res = []
+    for s in sizes:
+        t = dict((k, v) for k, v in s["w"]).get("40")
+        if t is None or s["odd"]:
+            continue
+        d = calc.bore(s["o"], t)
+        res.append((s, d) + calc.friction(q_, d, rho, cp, eps))
+    i = next(j for j, r in enumerate(res) if r[2] <= vmax)
+    s, d, v, re_, f, dp = res[i]
+    say = (f"<strong>NPS {s['n']} Sch 40</strong> is the smallest size that "
+           f"meets the limits, at {v:.1f} ft/s and {dp:.2f} psi per 100 ft.")
+    out = [
+        ("Bore", f"{d:.3f} in"),
+        ("Velocity", f"{v:.2f} ft/s ({v * 0.3048:.2f} m/s)"),
+        ("Reynolds number", grouped_num(re_)),
+        ("Flow regime", "Turbulent"),
+        ("Friction factor (Darcy)", f"{f:.4f}"),
+        ("Loss over 100 ft", f"{dp:.2f} psi"),
+        ("Head loss", f"{dp * 144 / rho:.1f} ft"),
+    ]
+    rows = [(r is res[i], [f"NPS {r[0]['n']}", f"{r[1]:.3f} in",
+                           f"{r[2]:.2f} ft/s", f"{r[5]:.2f}",
+                           f"{r[5]:.2f} psi", yes_no(r[2] <= vmax)])
+            for r in res[max(0, i - 2):i + 4]]
+    tbl = calc_table(["Size", "Bore", "Velocity", "psi per 100 ft",
+                      "Loss over the run", "Meets the limits?"], rows,
+                     "The chosen size and its neighbours.")
+    fluids = [("", "Other: enter it below")] + [
+        (f"{r}|{c}", f"Water, {t} °F") for t, (r, c) in calc.WATER.items()]
+    scheds = [(k, sched_long(k)) for k in SCHEDULE_ORDER
+              if k in ("10", "40", "STD", "80", "XS", "160")]
+    scheds += [(k, f"Schedule {k} (stainless)") for k in
+               ("5S", "10S", "40S", "80S")]
+    fields = (
+        field("flow", "Flow rate",
+              pair(num_input("flow", "Flow rate", "400"),
+                   select("funit", [("1", "US gpm"),
+                                    ("4.402867539", "m³/h"),
+                                    ("15.85032314", "L/s")], "1",
+                          "Flow unit")))
+        + field("vmax", "Maximum velocity, ft/s",
+                num_input("vmax", "Maximum velocity", "8"))
+        + field("dpmax", "Max friction, psi per 100 ft (optional)",
+                num_input("dpmax", "Maximum friction loss", ""))
+        + field("sched", "Schedule", select("sched", scheds, "40"))
+        + field("len", "Length of run, ft",
+                num_input("len", "Length of run", "100"))
+        + field("eps", "Pipe surface", select("eps", [
+            (str(calc.ROUGHNESS["steel"]), "Clean steel, 0.0018 in"),
+            (str(calc.ROUGHNESS["galvanized"]), "Galvanized, 0.006 in"),
+            (str(calc.ROUGHNESS["stainless"]), "Stainless, 0.0006 in")],
+            str(calc.ROUGHNESS["steel"])))
+        + field("fluid", "Fluid", select("fluid", fluids, f"{rho}|{cp}"))
+        + field("rho", "Density, lb/ft³", num_input("rho", "Density", rho))
+        + field("cp", "Viscosity, cP", num_input("cp", "Viscosity", cp))
+    )
+    fields += ('</div><label class="calc-check"><input type="checkbox" '
+               'name="odd" checked> <span>Skip sizes that many piping '
+               'specifications leave out (NPS 1 1/4, 2 1/2, 3 1/2, 5 and 22)'
+               '</span></label><div>')
+
+    # The same duty with the odd sizes let back in, which is what the sizing
+    # guide's example does.
+    five = next(x for x in sizes if x["n"] == "5")
+    d5 = calc.bore(five["o"], dict(map(tuple, five["w"]))["40"])
+    v5, _, _, dp5 = calc.friction(q_, d5, rho, cp, eps)
+    hot = calc.friction(q_, d, *calc.WATER[180], eps)
+    cold = calc.friction(q_, d, *calc.WATER[40], eps)
+
+    body = (
+        "<h2>How the size is chosen</h2>"
+        "<p>The calculator starts at the smallest size made in the schedule "
+        "you pick and works up. It stops at the first one where the velocity "
+        "is within your limit and, if you set a friction limit, the loss is "
+        "within that too. The velocity comes from the bore, so the same flow "
+        "can need a larger size in a heavier schedule.</p>"
+        "<p>With the opening values, letting the less common sizes back in "
+        f"moves the answer from NPS {s['n']} to NPS 5: {v5:.1f} ft/s is still "
+        f"within the limit, but the friction loss goes from {dp:.2f} to "
+        f"{dp5:.2f} psi per 100 ft. The stock size costs a little more pipe "
+        "and saves pumping power for as long as the line runs.</p>"
+        "<h2>The equations</h2>"
+        '<p class="formula">v = Q / (3.117 × A)<br>'
+        "ΔP = f × (L / D) × ρv² / 2g</p>"
+        "<p>The friction factor <em>f</em> is the Darcy factor, solved from "
+        "the Colebrook equation. That is four times the Fanning factor some "
+        "handbooks print, so check which one you have before comparing. "
+        "Below a Reynolds number of 2,000 the flow is laminar and f is "
+        "64/Re. Between 2,000 and 4,000 neither relation can be relied on, "
+        "and the calculator says so.</p>"
+        "<h2>Which velocity limit to enter</h2>"
+        "<p>The usual starting points are 2 to 4 ft/s for a pump suction "
+        "line and 6 to 8 ft/s for a pumped discharge line. The "
+        '<a href="/guides/pipe-sizing/">pipe sizing guide</a> lists the '
+        "customary range for ten services with the reason for each. On a "
+        "long run set a friction limit as well, because the pressure budget "
+        "will be spent before the velocity looks high.</p>"
+        "<h2>What it leaves out</h2>"
+        "<ul>"
+        "<li><strong>Fittings and valves.</strong> The run is treated as "
+        "straight pipe. Convert each fitting to an equivalent length and add "
+        "it to the run; the "
+        '<a href="/guides/pipe-friction-loss/">friction loss guide</a> has '
+        "the ratios.</li>"
+        "<li><strong>Height.</strong> A change in level adds or returns "
+        "static pressure whatever the pipe size.</li>"
+        "<li><strong>Gas, steam and two-phase flow.</strong> The density is "
+        "held constant along the line, which is right for liquids. It is a "
+        "fair estimate for a gas only while the pressure drop is a small "
+        "part of the inlet pressure.</li>"
+        "<li><strong>Age.</strong> Clean steel is assumed. Scale and "
+        "corrosion narrow the bore and roughen it.</li></ul>"
+        "<h2>Temperature changes the answer</h2>"
+        f"<p>Cold water is more viscous than hot. At 400 gpm in NPS {s['n']} "
+        f"Schedule 40 the loss is {cold[3]:.2f} psi per 100 ft at 40 °F and "
+        f"{hot[3]:.2f} at 180 °F. Size on the coldest condition the line will "
+        "run at.</p>"
+        + reading(["/guides/pipe-sizing/", "/guides/pipe-friction-loss/",
+                   "/compare/schedule-40-vs-schedule-80/"], "Related pages"))
+    q = [
+        ("What size pipe do I need for 100 gpm?",
+         "<p>" + _size_answer(sizes, 100.0, 8.0) + " Enter your own limit "
+         "above; a suction line needs a larger size.</p>"),
+        ("Does the calculator use the inside diameter?",
+         "<p>Yes. It takes the outside diameter and wall for the size and "
+         "schedule, and works from the bore that leaves.</p>"),
+        ("Can I use it for oil or glycol?",
+         "<p>Yes, if you enter the density and viscosity at the operating "
+         "temperature. For a thick liquid check the flow regime in the "
+         "result: laminar flow follows a different friction law, which the "
+         "calculator applies below a Reynolds number of 2,000.</p>"),
+        ("Why is my friction loss different from a Hazen-Williams chart?",
+         "<p>Hazen-Williams uses a fixed C value for the pipe and ignores "
+         "viscosity, so it suits water near room temperature and nothing "
+         "else. The method here follows the Reynolds number and the "
+         "roughness instead. Differences of 10% or more are normal.</p>"),
+    ]
+    calculator(
+        "flow", "pipe-flow",
+        "Pipe Size & Flow Calculator (GPM to NPS) | PipeData",
+        "Find the pipe size for a flow rate. Enter gpm, m³/h or L/s and get "
+        "the NPS, velocity, Reynolds number and friction loss from the real "
+        "bore of the schedule.",
+        "Pipe Size and Flow Calculator",
+        "Enter a flow rate and a velocity limit to get the smallest standard "
+        "size that carries it, with the friction loss over your run.",
+        sizes, fields, say, out, tbl, body, q,
+        "Flow to NPS, velocity and friction loss")
+
+
+def _size_answer(sizes, q_, vmax):
+    """Prose answer to 'what size for this flow', read off the data."""
+    for s in sizes:
+        t = dict((k, v) for k, v in s["w"]).get("40")
+        if t is None or s["odd"]:
+            continue
+        v = calc.velocity(q_, calc.bore(s["o"], t))
+        if v <= vmax:
+            return (f"In Schedule 40, NPS {s['n']} carries {q_:.0f} gpm at "
+                    f"{v:.1f} ft/s, which is within the {vmax:.0f} ft/s often "
+                    "used for a pumped discharge line.")
+
+
+def calc_wall(sizes):
+    p, s_, e, w, y, c, tol = 900.0, 20000.0, 1.0, 1.0, 0.4, 0.0625, 0.125
+    size = next(x for x in sizes if x["n"] == "6")
+    od = size["o"]
+    t, tmin, nom = calc.wall_required(od, p, s_, e, w, y, c, tol)
+    groups = wall_groups(size)
+    pick = next(g for g in groups if g[2] >= nom)
+    say = (f"<strong>{pick[0]}</strong> ({pick[2]:.3f} in) is the lightest "
+           f"listed NPS 6 wall that meets {p:.0f} psig on these inputs.")
+    out = [
+        ("Pressure design thickness", f"{t:.4f} in"),
+        ("Plus allowance", f"{tmin:.4f} in"),
+        ("Nominal wall needed", f"{nom:.4f} in ({nom * MM:.2f} mm)"),
+        ("Barlow, for comparison", f"{p * od / (2 * s_ * e):.4f} in"),
+    ]
+    rows = []
+    for g in groups:
+        a = calc.pressure_allowed(od, g[2], s_, e, w, y, c, tol)
+        rows.append((g is pick, [
+            g[0], f"{g[2]:.3f} in", f"{g[2] * (1 - tol) - c:.4f} in",
+            '<span class="na">wall over D/6</span>' if a is None
+            else f"{grouped_num(a)} psig", yes_no(g[2] >= nom)]))
+    tbl = calc_table(["Wall", "Nominal", "Left after tolerance and allowance",
+                      "Pressure it holds", "Meets the pressure?"], rows,
+                     "Every listed wall in the size.")
+    fields = (
+        nps_field(sizes, "6")
+        + field("p", "Design pressure",
+                pair(num_input("p", "Design pressure", "900"),
+                     select("punit", [("1", "psig"),
+                                      ("14.503773773", "bar g")], "1",
+                            "Pressure unit")))
+        + field("s", "Allowable stress S, psi",
+                num_input("s", "Allowable stress", "20000"))
+        + field("e", "Joint quality factor E", select("e", [
+            ("1", "1.00 seamless"), ("0.85", "0.85 ERW"),
+            ("0.6", "0.60 furnace butt weld")], "1"))
+        + field("c", "Corrosion and thread allowance, in",
+                num_input("c", "Corrosion and thread allowance", "0.0625"))
+        + field("tol", "Mill tolerance, %",
+                num_input("tol", "Mill tolerance", "12.5"))
+        + field("w", "Weld strength factor W",
+                num_input("w", "Weld strength factor", "1.0"))
+        + field("y", "Coefficient Y", num_input("y", "Coefficient Y", "0.4")))
+
+    # What each input costs, on the opening example.
+    def nominal(**kw):
+        a = dict(p=p, s=s_, e=e, w=w, y=y, allowance=c, tol=tol)
+        a.update(kw)
+        return calc.wall_required(od, **a)[2]
+
+    def lightest(v):
+        return next(g for g in groups if g[2] >= v)[0]
+    cases = [("As the form opens", {}),
+             ("ERW pipe, E = 0.85", {"e": 0.85}),
+             ("No corrosion allowance", {"allowance": 0.0}),
+             ("Allowance doubled to 1/8 in", {"allowance": 0.125}),
+             ("Stress down to 17,300 psi", {"s": 17300.0}),
+             ("Pressure up to 1,500 psig", {"p": 1500.0})]
+    sens = []
+    for label, kw in cases:
+        v = nominal(**kw)
+        sens.append([f"<strong>{label}</strong>", f"{v:.4f} in",
+                     f"{100 * (v / nom - 1):+.0f}%".replace("-", "−") if kw else "—",
+                     lightest(v)])
+
+    body = (
+        "<h2>What the calculator does</h2>"
+        "<p>It solves the internal pressure equation of ASME B31.3 for a "
+        "straight pipe, adds your allowance, divides by one minus the mill "
+        "tolerance, and picks the lightest wall made in that size which is "
+        "at least that thick. The table then runs the sum backwards and "
+        "gives the pressure each wall would hold, so the same page answers "
+        "both questions: which schedule for this pressure, and what pressure "
+        "for this schedule.</p>"
+        '<p class="formula">t = P·D / [2(S·E·W + P·Y)]<br>'
+        "nominal wall ≥ (t + allowance) / (1 − tolerance)</p>"
+        "<p>Each step is explained, with the reasons behind it, in the "
+        '<a href="/guides/pipe-wall-thickness-calculation/">wall thickness '
+        "guide</a>. Its worked example uses the values the form opens "
+        "with.</p>"
+        "<h2>Getting the stress right</h2>"
+        "<p>The allowable stress is the input that decides the answer, and "
+        "the calculator cannot supply it. It depends on the material, the "
+        "grade, the design temperature and the code edition. The 20,000 psi "
+        "in the form is the value for A106 Grade B seamless carbon steel at "
+        "moderate temperature. Take yours from the stress table of the code "
+        "the line is built to, at the design temperature.</p>"
+        "<h2>What moves the wall</h2>"
+        "<p>The same NPS 6 line at 900 psig, changing one input at a "
+        "time:</p>"
+        + table(["Change", "Nominal wall needed", "Difference",
+                 "Lightest wall that meets it"], sens,
+                caption="Effect of one change at a time on the opening "
+                        "example.",
+                note="Worked out by the same equations as the form.")
+        + "<p>On a small line the corrosion allowance is often the largest "
+        "part of the wall. On a large one the pressure term takes over, "
+        "because it grows with the diameter and the allowance does "
+        "not.</p>"
+        "<h2>Where the equation stops</h2>"
+        "<p>It applies while the calculated thickness is under one sixth of "
+        "the outside diameter and the pressure is no more than 0.385 of the "
+        "allowable stress. Beyond either limit B31.3 asks for special "
+        "consideration, and the calculator says so and gives no number. "
+        "It also covers internal pressure only. Weight, thermal expansion, "
+        "vacuum, burial and branch connections are separate checks, and any "
+        "of them can call for a heavier wall.</p>"
+        + reading(["/guides/pipe-wall-thickness-calculation/",
+                   "/compare/seamless-vs-welded-pipe/",
+                   "/guides/pressure-temperature-derating/"],
+                  "Related pages"))
+    q = [
+        ("Can I use this to find the pressure rating of Schedule 40 pipe?",
+         "<p>Yes. Choose the size and read the Schedule 40 row of the table. "
+         "It is the pressure the wall holds after the tolerance and the "
+         "allowance in the form are taken off. Pipe has no single pressure "
+         "rating: the figure changes with the material and the "
+         "temperature.</p>"),
+        ("Do the flanges have to match?",
+         "<p>They are rated separately. A wall that holds 1,500 psig does "
+         "not help if the line has Class 300 flanges. Check the class in the "
+         '<a href="/reference/pressure-temperature-ratings/">'
+         "pressure-temperature tables</a>.</p>"),
+        ("What do I enter for threaded pipe?",
+         "<p>Add the depth of the thread to the corrosion allowance. The "
+         "thread cuts into the wall, so that metal is not there to hold "
+         "pressure.</p>"),
+        ("Is the result good enough to order from?",
+         "<p>It is a check on the arithmetic. The design still has to be "
+         "made to a current copy of the governing code by someone "
+         "responsible for it.</p>"),
+    ]
+    calculator(
+        "wall", "pipe-wall-thickness",
+        "Pipe Wall Thickness & Pressure Calculator | PipeData",
+        "Find the schedule for a design pressure with the ASME B31.3 "
+        "equation, or the pressure each schedule holds. Includes corrosion "
+        "allowance and mill tolerance.",
+        "Pipe Wall Thickness and Pressure Calculator",
+        "Enter a design pressure to get the lightest schedule that holds it, "
+        "and the pressure every other wall in the size would hold.",
+        sizes, fields, say, out, tbl, body, q,
+        "Schedule for a pressure, pressure for a schedule")
+
+
+def calculators_index():
+    crumb_html, crumb_ld = crumbs([("Home", "/"), ("Calculators", None)])
+    cards = "".join(
+        f'<a class="card" href="{u}"><span class="card-title">{esc(h)}</span>'
+        f'<span class="card-meta">{esc(m)}</span></a>'
+        for h, u, m in CALC_PAGES)
+    body = (crumb_html + '<div class="wrap">'
+            '<div class="page-head"><h1>Piping Calculators</h1>'
+            '<p class="lede">Weight, line size and wall thickness, worked '
+            "from the same pipe tables as the rest of the site.</p></div>"
+            f'<div class="grid">{cards}</div>'
+            "<h2>Which one to start with</h2>"
+            "<p>A new line is normally worked out in one order. The flow "
+            "fixes the bore, so start with the "
+            '<a href="/calculators/pipe-flow/">size and flow calculator</a>. '
+            "The design pressure then fixes the wall, which is the "
+            '<a href="/calculators/pipe-wall-thickness/">wall thickness '
+            "calculator</a>. If the wall comes out heavy, go back and check "
+            "the flow again, because the bore has become smaller. The "
+            '<a href="/calculators/pipe-weight/">weight calculator</a> comes '
+            "last, for the supports, the lifting plan and the freight.</p>"
+            "<h2>What they have in common</h2>"
+            "<ul>"
+            "<li><strong>Real pipe.</strong> You choose a nominal size and a "
+            "schedule, and the calculator looks up the diameter and the "
+            "wall. The usual mistake with a general-purpose calculator is "
+            "to type 4 for the diameter of NPS 4 pipe, which is 4.500 in "
+            "across.</li>"
+            "<li><strong>The formula is on the page.</strong> So are the "
+            "assumptions and the point at which the method stops being "
+            "valid.</li>"
+            "<li><strong>Nothing you enter is sent to us.</strong> The "
+            "arithmetic runs in your browser.</li></ul>"
+            "<h2>How they are checked</h2>"
+            "<p>Each formula is written twice, once in the program that "
+            "builds the site and once in the script that runs on the page. "
+            "The two have been compared over several thousand combinations of "
+            "size, schedule and input, and they agree. That "
+            "catches a slip in the arithmetic. It does not make the result "
+            "a design: the inputs and the judgement are yours.</p>"
+            '<div class="callout"><p>For the reasoning behind the numbers, '
+            'see the <a href="/guides/">guides</a>. To look a dimension up '
+            'instead of calculating one, start from the '
+            '<a href="/pipes/">pipe size pages</a>.</p></div></div>')
+    page("/calculators/", "Pipe Calculators: Weight, Flow, Wall | PipeData",
+         "Free piping calculators for pipe weight, line size from flow rate, "
+         "and wall thickness from pressure, using the ASME B36.10 and B36.19 "
+         "pipe tables.",
+         body, ld=[crumb_ld, item_list([(h, u) for h, u, _ in CALC_PAGES],
+                                       "Piping calculators")])
+    index_entry("Calculators index", "/calculators/", "Weight, flow, wall")
+
+
+# --------------------------------------------------------------------------
+# guides added with the calculators
+# --------------------------------------------------------------------------
+
+# Equivalent length of a fitting in pipe diameters. The method and ratios are
+# those of Crane TP-410, checked in published tables and discussions that quote
+# it, not in the paper itself. Elbows go by bend radius over pipe diameter: 14
+# at 1.5 (long radius), 20 at 1 (short radius). Tables that show 20 for a "long
+# radius elbow" disagree with that. Threaded elbows are 30.
+EQUIV_LD = [("90° long radius elbow, buttweld", 14),
+            ("90° short radius elbow, buttweld", 20),
+            ("90° standard elbow, threaded", 30),
+            ("Tee, flow straight through", 20),
+            ("Tee, flow through the branch", 60),
+            ("Gate valve, full bore, open", 8),
+            ("Swing check valve, conventional", 100),
+            ("Globe valve, open", 340)]
+
+
+def guide_friction_loss(sizes):
+    rho, cp = calc.WATER[60]
+    eps = calc.ROUGHNESS["steel"]
+    by = {s["n"]: s for s in sizes}
+
+    def b40(nps):
+        return calc.bore(by[nps]["o"], dict(map(tuple, by[nps]["w"]))["40"])
+
+    speeds = (4, 6, 8, 10)
+    rows = []
+    for nps in ("1", "1 1/2", "2", "3", "4", "6", "8", "10", "12", "16",
+                "20", "24"):
+        d = b40(nps)
+        cells = [f'<strong><a href="/pipes/nps-{nps_slug(nps)}/">NPS '
+                 f"{nps}</a></strong>", f"{d:.3f} in"]
+        for v in speeds:
+            q_ = gpm(area_sqin(d), v)
+            dp = calc.friction(q_, d, rho, cp, eps)[3]
+            cells.append(f'{dp:.2f}<span class="mm">{q_:,.0f} gpm</span>')
+        rows.append(cells)
+
+    ex_q, ex_l, ex_n = 400.0, 600.0, "6"
+    d = b40(ex_n)
+    v, re_, f, dp = calc.friction(ex_q, d, rho, cp, eps)
+    fits = [("90° long radius elbow, buttweld", 6),
+            ("Gate valve, full bore, open", 2),
+            ("Swing check valve, conventional", 1)]
+    ld = dict(EQUIV_LD)
+    eq = sum(ld[a] * k for a, k in fits) * d / 12
+    total = dp * (ex_l + eq) / 100
+    rise = 30.0
+    static = rise * rho / 144
+    four = calc.friction(ex_q, b40("4"), rho, cp, eps)
+    galv = calc.friction(ex_q, d, rho, cp, calc.ROUGHNESS["galvanized"])
+    eq_rows = [[f"<strong>{esc(a)}</strong>", str(k)]
+               + [f"{k * b40(m) / 12:.0f} ft" if k * b40(m) / 12 >= 10
+                  else f"{k * b40(m) / 12:.1f} ft" for m in ("2", "4", "8")]
+               for a, k in EQUIV_LD]
+
+    body = (
+        facts([("Equation", "Darcy-Weisbach"),
+               ("Friction factor", "Colebrook, f = 64/Re if laminar"),
+               ("Clean steel roughness", "0.0018 in"),
+               ("Water, per foot of rise", f"{rho / 144:.3f} psi")])
+        + verdict(
+            "Friction loss rises with roughly the square of the flow and "
+            "falls with roughly the fifth power of the bore. One pipe size "
+            f"up is therefore a large change: {ex_q:.0f} gpm of water loses "
+            f"{four[3]:.1f} psi per 100 ft in NPS 4 Schedule 40 and "
+            f"{dp:.2f} psi in NPS 6.")
+        + "<h2>The equation</h2>"
+        "<p>Darcy-Weisbach gives the pressure used up in pushing a liquid "
+        "along a straight pipe:</p>"
+        '<p class="formula">ΔP = f × (L / D) × ρv² / 2g</p>'
+        "<p>L and D are in the same unit, v is in ft/s, ρ in lb/ft³ and g "
+        "is 32.174 ft/s². Divide by 144 to turn lb/ft² into psi. The only "
+        "part that takes any work is <em>f</em>, the friction factor, which "
+        "depends on two ratios: the Reynolds number, and the roughness of "
+        "the wall against the bore.</p>"
+        "<h2>Friction loss in Schedule 40 pipe</h2>"
+        "<p>Water at 60 °F in clean steel pipe. The large figure is the loss "
+        "in psi per 100 ft and the small one is the flow that gives that "
+        "velocity.</p>"
+        + table(["Size", "Bore"] + [f"{s} ft/s" for s in speeds], rows,
+                caption="Friction loss of water in Schedule 40 pipe, psi per "
+                        "100 ft.",
+                note="Calculated with the Colebrook equation, roughness "
+                     "0.0018 in, density 62.37 lb/ft³ and viscosity "
+                     "1.121 cP. No margin for age has been added.")
+        + "<p>Read down a column and the pattern is plain. At the same "
+        "velocity a small line loses far more pressure per foot than a large "
+        "one, because more of its water is close to the wall. That is why a "
+        "single velocity rule cannot size every line: 8 ft/s is reasonable "
+        "in NPS 12 and expensive in NPS 2.</p>"
+        "<h2>Worked example</h2>"
+        f"<p>{ex_q:.0f} gpm of water at 60 °F runs through {ex_l:.0f} ft of "
+        f"NPS {ex_n} Schedule 40 pipe with six long radius elbows, two gate "
+        f"valves and a check valve. The far end is {rise:.0f} ft higher than "
+        "the pump.</p><ol>"
+        f"<li><strong>Velocity.</strong> The bore is {d:.3f} in and the flow "
+        f"area {area_sqin(d):.2f} in², so v = {ex_q:.0f} / (3.117 × "
+        f"{area_sqin(d):.2f}) = {v:.2f} ft/s.</li>"
+        f"<li><strong>Reynolds number.</strong> Re = ρvD/μ = "
+        f"{re_:,.0f}. Well above 4,000, so the flow is turbulent.</li>"
+        f"<li><strong>Friction factor.</strong> Relative roughness is "
+        f"0.0018 / {d:.3f} = {eps / d:.5f}. Colebrook gives f = "
+        f"{f:.4f}.</li>"
+        f"<li><strong>Loss per 100 ft.</strong> {dp:.3f} psi.</li>"
+        f"<li><strong>Fittings.</strong> Six elbows at 14, two gate valves "
+        f"at 8 and a check valve at 100 make "
+        f"{sum(ld[a] * k for a, k in fits)} pipe diameters, or {eq:.0f} ft "
+        "of extra pipe.</li>"
+        f"<li><strong>Total friction.</strong> {dp:.3f} × ({ex_l:.0f} + "
+        f"{eq:.0f}) / 100 = {total:.1f} psi.</li>"
+        f"<li><strong>Height.</strong> {rise:.0f} ft × {rho / 144:.3f} = "
+        f"{static:.1f} psi.</li></ol>"
+        f"<p>The pump has to supply {total + static:.1f} psi more than the "
+        f"pressure needed at the far end, and {100 * static / (total + static):.0f}% "
+        "of that is height, which no change of pipe size will reduce.</p>"
+        "<h2>Allowing for fittings</h2>"
+        "<p>A fitting is counted as the length of straight pipe that would "
+        "lose the same pressure. The ratio L/D is close to constant for a "
+        "type of fitting, so one number covers all sizes:</p>"
+        + table(["Fitting", "L/D", "NPS 2", "NPS 4", "NPS 8"], eq_rows,
+                caption="Equivalent length of common fittings, in Schedule "
+                        "40 pipe.",
+                note="L/D ratios for fully turbulent flow, taken from "
+                     "published tables that quote Crane Technical Paper 410. "
+                     "We have not checked them against the paper itself. "
+                     "Valves vary by make; use the manufacturer's flow "
+                     "coefficient for anything that matters.")
+        + "<p>Published tables differ on the long radius elbow, with figures "
+        "from 14 to 20. The 14 here is for a buttweld elbow with a bend "
+        "radius of 1.5 pipe diameters, and 20 is for a short radius elbow "
+        "with a bend radius of 1. Using 20 for all six elbows in the example "
+        f"above would add {6 * 6 * d / 12:.0f} ft of pipe, or "
+        f"{dp * 6 * 6 * d / 1200:.2f} psi.</p>"
+        + "<p>Elbows and open gate valves barely count on a long run. A "
+        "globe valve does: one of them in NPS 4 is worth "
+        f"{340 * b40('4') / 12:.0f} ft of pipe.</p>"
+        "<h2>Old pipe</h2>"
+        "<p>The table is for clean steel. Corrosion and scale roughen the "
+        "wall and take up part of the bore. Roughness alone is not the worst "
+        f"of it: going from 0.0018 to 0.006 in raises the loss in this "
+        f"example from {dp:.2f} to {galv[3]:.2f} psi per 100 ft. Losing a "
+        "quarter of an inch of diameter to scale adds about "
+        f"{100 * (calc.friction(ex_q, d - 0.25, rho, cp, eps)[3] / dp - 1):.0f}% "
+        "more on its own. If a water line has to last decades, that is the "
+        "argument for the next size up.</p>"
+        "<h2>When the method does not apply</h2>"
+        "<p>The equation assumes a liquid of constant density. A gas expands "
+        "as its pressure falls and speeds up along the line, so beyond a "
+        "small pressure drop it needs a compressible flow equation. Flashing "
+        "liquids, slurries and two-phase mixtures need their own methods "
+        "too.</p>"
+        '<div class="callout"><p>To run your own figures, use the '
+        '<a href="/calculators/pipe-flow/">pipe size and flow calculator</a>. '
+        'To choose a velocity first, see <a href="/guides/pipe-sizing/">pipe '
+        "sizing by flow rate</a>.</p></div>")
+    q = [
+        ("How much does friction loss change if I go up one pipe size?",
+         f"<p>For {ex_q:.0f} gpm of water, moving from NPS 4 to NPS 6 in "
+         f"Schedule 40 cuts the loss from {four[3]:.1f} to {dp:.2f} psi per "
+         f"100 ft, about {four[3] / dp:.0f} times less.</p>"),
+        ("What is a normal friction loss for a water line?",
+         "<p>There is no fixed rule. Around 1 to 4 psi per 100 ft is a "
+         "common design range for pumped water lines, with lower figures for "
+         "suction lines and long transfer lines.</p>"),
+        ("Is the Darcy friction factor the same as the Fanning factor?",
+         "<p>No. The Darcy factor is four times the Fanning factor. Laminar "
+         "flow is the quick test: Darcy is 64/Re and Fanning is 16/Re.</p>"),
+        ("How many psi is a foot of head?",
+         f"<p>For water at 60 °F, {rho / 144:.3f} psi. For another liquid "
+         "multiply by its specific gravity.</p>"),
+    ]
+    guide("pipe-friction-loss",
+          "Pipe Friction Loss: Darcy-Weisbach & Fittings",
+          "Friction loss in steel pipe with the Darcy-Weisbach equation: psi "
+          "per 100 ft for Schedule 40, equivalent length of fittings and a "
+          "full worked example.",
+          "Friction Loss in Steel Pipe",
+          "How much pressure a line uses up, from the pipe, the fittings and "
+          "the height, with a table for Schedule 40 and one example worked "
+          "through.",
+          body, faq_pairs=q, card_meta="psi per 100 ft · fittings · example")
+
+
+# Suggested support spacing for water-filled steel pipe, ft: ASME B31.1
+# Table 121.5. Sizes confirmed against a published reproduction only.
+B311_SPANS = {"1": 7, "2": 10, "3": 12, "4": 14, "6": 17, "8": 19, "12": 23,
+              "16": 27, "20": 30, "24": 32}
+
+
+def guide_support_spacing(sizes):
+    by = {s["n"]: s for s in sizes}
+
+    def spans(nps, k="STD", insul=0.0):
+        s = by[nps]
+        t = dict(map(tuple, s["w"]))[k]
+        w = (calc.weight(s["o"], t) + insul
+             + calc.gallons_per_ft(calc.bore(s["o"], t)) * calc.WATER_LB_GAL)
+        return (w, calc.span_stress(s["o"], t, w), calc.span_sag(s["o"], t, w))
+
+    rows, diffs = [], []
+    for nps, table_ft in B311_SPANS.items():
+        w, a, b = spans(nps)
+        diffs.append(min(a, b) - table_ft)
+        rows.append([f'<strong><a href="/pipes/nps-{nps}/">NPS {nps}</a>'
+                     "</strong>", f"{w:.1f} lb/ft", f"{a:.1f} ft",
+                     f"{b:.1f} ft", f"<strong>{table_ft} ft</strong>"
+                     f'<span class="mm">{table_ft * 0.3048:.1f} m</span>'])
+    six = by["6"]
+    t6 = dict(map(tuple, six["w"]))["STD"]
+    i6, z6 = calc.section(six["o"], t6)
+    w6, a6, b6 = spans("6")
+    t10 = dict(map(tuple, six["w"]))["10"]
+    w10, a10, b10 = spans("6", "10")
+    w80, a80, b80 = spans("6", "80")
+
+    body = (
+        facts([("Usual basis", "2,300 psi bending, 0.1 in sag"),
+               ("Load", "Pipe full of water"),
+               ("NPS 4", "14 ft"), ("NPS 6", "17 ft"), ("NPS 12", "23 ft")])
+        + verdict(
+            "Straight steel pipe of standard weight, full of water, is "
+            "usually supported every 10 ft at NPS 2, 14 ft at NPS 4, 17 ft "
+            "at NPS 6 and 23 ft at NPS 12. A quick rule for liquid lines is "
+            "the pipe size in inches plus 10, in feet. That is within a foot "
+            "of the table from NPS 3 to NPS 20 and too long outside it.")
+        + "<h2>Spacing table</h2>"
+        "<p>The last column is the suggested spacing for water service "
+        "given in ASME B31.1. The two columns before it are our own "
+        "calculation for bare standard weight pipe full of water, to show "
+        "which limit is doing the work.</p>"
+        + table(["Size, STD wall", "Weight full", "Limit from stress",
+                 "Limit from sag", "B31.1 suggested"], rows,
+                caption="Support spacing for horizontal steel pipe full of "
+                        "water.",
+                note="Stress limit 2,300 psi and sag limit 0.1 in. The "
+                     "suggested spacings are quoted from published "
+                     "reproductions of the B31.1 table, not from a purchased "
+                     "copy, and only the sizes we could confirm are shown.")
+        + "<p>Sag gives the shorter span in every size here, and it lands "
+        f"within {max(abs(x) for x in diffs):.1f} ft of the suggested value. "
+        "So the usual spacings are set by keeping the line straight, not by "
+        "its strength. The 2,300 psi stress limit is itself only a small "
+        "part of what the steel can take. From NPS 16 up the suggested "
+        "figure is slightly longer than ours, because our sag formula errs "
+        "on the short side.</p>"
+        "<h2>How the calculation works</h2>"
+        "<p>A pipe between supports is a beam carrying its own weight. Two "
+        "limits apply to it, and the shorter span wins.</p>"
+        '<p class="formula">Stress: L = √( S·Z / 1.2w )<br>'
+        "Sag: L = ( y·E·I / 22.5w )<sup>1/4</sup></p>"
+        "<p>L is in feet and w is the full weight in lb/ft. Z and I are the "
+        "section modulus and moment of inertia of the pipe in in³ and in⁴. S "
+        "is the bending stress allowed, y the sag in inches and E the "
+        "modulus of steel, 29.5 million psi. The first line takes a bending "
+        "moment of wL²/10, which suits a line running over several supports. "
+        "The second treats each span as free at its ends, which overstates "
+        "the sag and so errs on the short side.</p>"
+        "<h2>Worked example: NPS 6, standard weight</h2><ol>"
+        f"<li><strong>Weight.</strong> Steel and water together come to "
+        f"{w6:.1f} lb/ft.</li>"
+        f"<li><strong>Section.</strong> With {six['o']:.3f} in outside and a "
+        f"{t6:.3f} in wall, I = {i6:.1f} in⁴ and Z = {z6:.2f} in³.</li>"
+        f"<li><strong>Stress.</strong> L = √(2300 × {z6:.2f} / (1.2 × "
+        f"{w6:.1f})) = {a6:.1f} ft.</li>"
+        f"<li><strong>Sag.</strong> L = (0.1 × 29.5×10⁶ × {i6:.1f} / (22.5 × "
+        f"{w6:.1f}))<sup>1/4</sup> = {b6:.1f} ft.</li>"
+        f"<li><strong>Result.</strong> Sag governs at {b6:.1f} ft. The "
+        "suggested 17 ft leaves a margin for insulation.</li></ol>"
+        "<h2>Does a heavier schedule span further?</h2>"
+        f"<p>Hardly. NPS 6 pipe in Schedule 80 comes out at {b80:.1f} ft on "
+        f"sag against {b6:.1f} ft in standard weight, because the extra wall "
+        "adds weight almost as fast as it adds stiffness. A lighter wall "
+        f"loses more: Schedule 10 gives {b10:.1f} ft. The tables are written "
+        "for standard weight and heavier, so shorten them for thin-wall "
+        "stainless lines.</p>"
+        "<h2>Where to shorten the spacing</h2><ul>"
+        "<li><strong>Valves and flanges.</strong> Put a support close to any "
+        "heavy item. The table assumes nothing hangs on the span.</li>"
+        "<li><strong>Changes of direction.</strong> Keep the developed "
+        "length around a horizontal bend to about three quarters of the "
+        "straight spacing.</li>"
+        "<li><strong>Hot lines.</strong> Steel loses strength and stiffness "
+        "with temperature, and thermal movement has to be guided as well as "
+        "carried.</li>"
+        "<li><strong>Sloped drains and steam lines.</strong> A sag deeper "
+        "than the fall over the span leaves a pocket that will not drain. "
+        "Over a 17 ft span a slope of 1/8 in per foot falls just over 2 in, "
+        "so 0.1 in of sag is safe there. At very flat slopes check it.</li>"
+        "<li><strong>Other materials.</strong> Copper and plastic pipe need "
+        "supports much closer together. Use the maker's table.</li></ul>"
+        "<h2>What spacing does not settle</h2>"
+        "<p>Spacing only deals with weight on straight runs. Expansion "
+        "loops, anchors, guides, wind, earthquake and the thrust from relief "
+        "valves decide where supports go on many lines. Where those apply, "
+        "the line needs a stress analysis.</p>"
+        '<div class="callout"><p>For the load on each support, multiply the '
+        "full weight per foot by the spacing. The "
+        '<a href="/calculators/pipe-weight/">pipe weight calculator</a> gives '
+        "the full weight for any size, schedule and contents.</p></div>")
+    q = [
+        ("How far apart should supports be for 4 inch steel pipe?",
+         "<p>14 ft for standard weight pipe full of water, on the usual "
+         "basis. Gas and steam lines are lighter and can go further.</p>"),
+        ("How much load does each support carry?",
+         f"<p>On an even straight run, the full weight of one span. NPS 6 "
+         f"standard weight full of water weighs {w6:.1f} lb/ft, so at 17 ft "
+         f"each support carries about {w6 * 17:,.0f} lb.</p>"),
+        ("Do I size supports for water if the line carries gas?",
+         "<p>Yes, if it will be hydrostatically tested in place. Either size "
+         "the supports for the water or fit temporary ones for the "
+         "test.</p>"),
+        ("Why is the sag limited to a tenth of an inch?",
+         "<p>To keep the line draining and looking straight, and to keep its "
+         "natural frequency high enough that it does not start to sway. The "
+         "steel itself could take much more.</p>"),
+    ]
+    guide("pipe-support-spacing",
+          "Pipe Support Spacing Chart for Steel Pipe",
+          "How far apart to support steel pipe: suggested spacing from NPS 1 "
+          "to 24, the stress and sag limits behind it, and an NPS 6 example "
+          "worked through.",
+          "Pipe Support Spacing",
+          "Suggested spacing for water-filled steel pipe, the calculation "
+          "behind it, and the places where the table is too generous.",
+          body, faq_pairs=q, card_meta="Span table · stress and sag")
+
+
+def guide_identify_pipe(sizes):
+    rows = []
+    for s in sizes:
+        if s["o"] > 24:
+            continue
+        rows.append([f'<strong><a href="/pipes/nps-{nps_slug(s["n"])}/">NPS '
+                     f'{s["n"]}</a></strong>', dual(s["o"], 3),
+                     dual(math.pi * s["o"], 2)])
+    six = next(s for s in sizes if s["n"] == "6")
+    od = six["o"]
+    circ = math.pi * od
+    four = next(s for s in sizes if s["n"] == "4")
+
+    def overlaps(size):
+        g = wall_groups(size)
+        return [b[2] * MILL_TOL < a[2] for a, b in zip(g, g[1:])]
+    # The prose below says NPS 4 walls never overlap and NPS 12 walls do.
+    assert not any(overlaps(four))
+    twelve = next(s for s in sizes if s["n"] == "12")
+    assert any(overlaps(twelve))
+    wt_rows, prev = [], None
+    for (name, ks, t), over in zip(wall_groups(twelve),
+                                   [False] + overlaps(twelve)):
+        wt_rows.append([f"<strong>{name}</strong>", dual(t, 3),
+                        dual(t * MILL_TOL, 3),
+                        f"Yes, {prev}" if over else "No"])
+        prev = name
+    # Back out a wall from a weighed offcut.
+    off_len, off_wt = 12.5, 15.6
+    lbft = off_wt / off_len * 12
+    k = lbft / calc.STEEL_W
+    t_w = (four["o"] - math.sqrt(four["o"] ** 2 - 4 * k)) / 2
+    w_pick = min(wall_groups(four), key=lambda g: abs(g[2] - t_w))
+    ten = next(s for s in sizes if s["n"] == "10")
+
+    body = (
+        facts([("Step 1", "Outside diameter gives the NPS"),
+               ("Step 2", "Wall thickness gives the schedule"),
+               ("Step 3", "Markings or testing give the grade"),
+               ("Best tool", "Tape round the pipe")])
+        + verdict(
+            "Wrap a tape round the pipe and divide by 3.1416 to get the "
+            "outside diameter. Match that to the table to find the nominal "
+            "size. Then measure the wall and match it to the schedules for "
+            "that size. The outside diameter never tells you the schedule, "
+            "and neither measurement tells you the grade of steel.")
+        + "<h2>Step 1: find the size from the outside</h2>"
+        "<p>The outside diameter is fixed for each nominal size, so it "
+        "identifies the size whatever the wall. Up to NPS 12 the name and "
+        "the measurement differ: pipe that measures 4 1/2 in across is NPS 4, "
+        "and there is no pipe size that measures 4 in except NPS 3 1/2.</p>"
+        "<p>A tape round the pipe beats a caliper on anything over about "
+        "2 in. It averages out a pipe that is not quite round, and it works "
+        "on a line in place as long as the tape will pass behind it. "
+        "Clean off paint and scale first. Every 0.01 in of "
+        "coating adds 0.06 in to the circumference.</p>"
+        + table(["Size", "Outside diameter", "Circumference"], rows,
+                caption="Outside diameter and circumference of steel pipe, "
+                        "NPS 1/8 to 24.",
+                note="Diameters from ASME B36.10; circumference is π × OD.")
+        + f"<p><strong>Example.</strong> A tape reads 20 13/16 in, or "
+        f"20.81 in. Divided by 3.1416 that is {20.8125 / math.pi:.3f} in. The "
+        f"table has NPS 6 at {od:.3f} in, with a circumference of "
+        f"{circ:.2f} in. Its neighbours are more than 3 in away on the tape, "
+        "so there is no doubt about the size.</p>"
+        "<h2>Step 2: find the schedule from the wall</h2>"
+        "<p>If there is an open end, measure the wall with a caliper at four "
+        "points around it, clear of any bevel or burr. If there is not, use "
+        "an ultrasonic thickness gauge from outside. Then look up the size "
+        "and find the nearest listed wall.</p>"
+        "<p>Expect the reading to be a little low. New pipe may be up to "
+        "12.5% under its nominal wall, and used pipe may have lost more. "
+        "In NPS 4 and similar sizes the walls are far enough apart that this "
+        "does not matter. In larger sizes they crowd together, and one "
+        "reading can fit two schedules. These are the NPS 12 walls:</p>"
+        + table(["Wall", "Nominal", "Thinnest allowed new",
+                 "Could be mistaken for the wall above it?"], wt_rows,
+                caption="NPS 12 walls and the thinnest each may measure as "
+                        "new pipe.",
+                note="Thinnest allowed is the nominal wall less 12.5%, the "
+                     "tolerance for most seamless and welded pipe "
+                     "specifications.")
+        + "<p>Where two ranges overlap, take the reading as an average of "
+        "several points, because the tolerance is meant for the thinnest "
+        "spot. If it is still unclear, assume the lighter schedule for "
+        "anything that depends on strength.</p>"
+        "<h2>Checking the wall by weight</h2>"
+        "<p>A short offcut and a scale give an average wall without a gauge. "
+        "Turn the weight into pounds per foot and compare it with the weights "
+        f"on the size page. Say a {off_len} in piece of NPS 4 weighs {off_wt} lb. "
+        f"That is {lbft:.2f} lb/ft, which works back to a wall of "
+        f"{t_w:.3f} in. The nearest listed wall is {w_pick[0]} at "
+        f"{w_pick[2]:.3f} in.</p>"
+        "<h2>Step 3: the grade</h2>"
+        "<p>Size and schedule are geometry. The grade is chemistry and heat "
+        "treatment, and it cannot be measured with a tape. Look for the "
+        "stencil or stamp along the pipe. It normally carries the maker, "
+        "the specification and grade, the size, the wall or schedule and the "
+        "heat number, and the heat number leads to the mill certificate.</p>"
+        "<p>With no marking, a magnet separates most austenitic stainless "
+        "from carbon steel, since 304 and 316 are close to non-magnetic. It "
+        "will not tell 304 from 316, or A53 from A106. For that you need a "
+        "portable alloy analyser, and carbon steel grades may need a "
+        "laboratory. Pipe that cannot be identified should not go into "
+        "pressure service.</p>"
+        "<h2>When nothing matches</h2><ul>"
+        "<li><strong>It may be tube.</strong> Tube is named by its actual "
+        "outside diameter, so a round figure such as 2.000 in points to "
+        "tube.</li>"
+        "<li><strong>It may be copper.</strong> Copper water tube measures "
+        "1/8 in more than its name: 2 in copper is 2.125 in across.</li>"
+        "<li><strong>It may be ductile iron.</strong> Its diameters are its "
+        "own. Nominal 6 in ductile iron is about 6.90 in across, against "
+        f"{od:.3f} in for steel.</li>"
+        "<li><strong>It may be an old trade size.</strong> NPS 4 1/2, 7, 9 "
+        "and 11 were once made and still turn up in old plants.</li>"
+        "<li><strong>The markings may be metric.</strong> DN 100 is the "
+        "same pipe as NPS 4. See "
+        '<a href="/guides/nps-vs-dn-explained/">NPS vs DN</a>.</li></ul>'
+        "<h2>Reading a flange instead</h2>"
+        "<p>If the end you can reach is a flange, count the bolts and "
+        "measure the bolt circle. Those two and the bolt size settle the "
+        "size and class from the "
+        '<a href="/reference/flange-bolt-chart/">flange bolt chart</a>, and '
+        "most flanges have both stamped on the rim.</p>"
+        '<div class="callout"><p>Once you have a size, its '
+        '<a href="/pipes/">size page</a> lists every wall made for it, with '
+        "weights. "
+        '<a href="/guides/pipe-schedule-explained/">What a schedule is</a> '
+        "explains why the names are not measurements.</p></div>")
+    q = [
+        ("What size is pipe that measures 4 1/2 inches across?",
+         "<p>NPS 4. Its outside diameter is 4.500 in in every schedule.</p>"),
+        ("What size is pipe with a circumference of 27 inches?",
+         f"<p>NPS 8. {27 / math.pi:.2f} in across is closest to its outside "
+         "diameter of 8.625 in, which measures "
+         f"{math.pi * 8.625:.2f} in round.</p>"),
+        ("Can I tell the schedule from the outside of the pipe?",
+         "<p>Only from the stencil or with an ultrasonic gauge. Every "
+         "schedule of a size has the same outside diameter.</p>"),
+        ("Are Schedule 40 and standard weight the same?",
+         "<p>Up to NPS 10 they are. NPS 10 has a "
+         f"{dict(map(tuple, ten['w']))['STD']:.3f} in wall under both names. "
+         "From NPS 12 up standard weight stays at 0.375 in and Schedule 40 "
+         "is thicker.</p>"),
+    ]
+    guide("identify-pipe-size",
+          "How to Identify Pipe Size and Schedule",
+          "Identify unknown steel pipe: measure the circumference to find the "
+          "NPS, then the wall to find the schedule. Includes a chart from NPS "
+          "1/8 to NPS 24.",
+          "How to Identify Pipe Size and Schedule",
+          "A tape, a caliper and two tables are enough to name a piece of "
+          "steel pipe. This is the order to do it in, and what to do when "
+          "the numbers do not match.",
+          body, faq_pairs=q, card_meta="Circumference chart · wall · grade")
+
+
+def guide_cut_length(b165, fittings, sizes):
+    fit = {f["slug"]: f["rows"] for f in fittings}
+    a90, sr90 = fit["90-degree-elbow"], fit["90-degree-elbow-short-radius"]
+    b45, tee = fit["45-degree-elbow"], fit["straight-tee"]
+    wn = {c: {r["nps"]: r["y_wn"] for r in b165["classes"][c]["rows"]}
+          for c in ("150", "300")}
+    rf = b165["classes"]["150"]["rf_height"]
+
+    def cell(d, nps, add=0.0):
+        return dual(d[nps] + add, 2) if d.get(nps) else \
+            '<span class="na">—</span>'
+    rows = [[f'<strong><a href="/pipes/nps-{nps_slug(s["n"])}/#fittings">NPS '
+             f'{s["n"]}</a></strong>', cell(a90, s["n"]), cell(sr90, s["n"]),
+             cell(b45, s["n"]), cell(tee, s["n"]), cell(wn["150"], s["n"], rf),
+             cell(wn["300"], s["n"], rf)]
+            for s in sizes if s["n"] in a90]
+
+    gap = 0.125
+    # Example 1: flange face to elbow centre.
+    n1, dim1 = "4", 36.0
+    tf = wn["150"][n1] + rf
+    cut1 = dim1 - tf - a90[n1] - 2 * gap
+    # Example 2: 45 degree offset.
+    n2, rise, roll = "6", 24.0, 18.0
+    true = math.hypot(rise, roll)
+    travel = true * math.sqrt(2)
+    cut2 = travel - 2 * b45[n2] - 2 * gap
+    # Trimmed elbows: take-off = R tan(angle / 2), R = 1.5 NPS.
+    trim = [[f"<strong>{a}°</strong>", f"{math.tan(math.radians(a / 2)):.4f}"]
+            + [f"{1.5 * z * math.tan(math.radians(a / 2)):.2f} in"
+               for z in (4, 6, 8, 12)] for a in (15, 22.5, 30, 45, 60, 75)]
+
+    body = (
+        facts([("Rule", "Cut = centre to centre − take-offs − gaps"),
+               ("Elbow take-off", "1.5 × NPS, long radius"),
+               ("Root gap", "Often 1/8 in; check the weld procedure"),
+               ("45° offset", "Travel = offset × 1.414")])
+        + verdict(
+            "Start from the centre-to-centre or face-to-centre dimension on "
+            "the drawing. Take off the length each fitting uses up, then "
+            "take off one root gap for every weld. What is left is the "
+            "length of pipe to cut.")
+        + '<p class="formula">Cut length = drawing dimension − sum of '
+        "take-offs − (number of welds × root gap)</p>"
+        "<h2>Take-off chart</h2>"
+        "<p>A take-off is the distance from the centre of a fitting to its "
+        "weld end. It depends on the pipe size alone, so one chart covers "
+        "every schedule.</p>"
+        + UNITS_NOTE
+        + table(["Size", "90° long radius", "90° short radius", "45° elbow",
+                 "Tee, run", "Weld neck, Class 150", "Weld neck, Class 300"],
+                rows, cls="specs wide-num",
+                caption="Take-off per fitting, from ASME B16.9 and B16.5.",
+                note="Fittings are centre to weld end. Weld neck figures run "
+                     f"from the contact face to the weld end and include the "
+                     f"{rf:.2f} in raised face, because drawings are "
+                     "dimensioned to the contact face. The flange pages on "
+                     "this site list the length without it.")
+        + "<p>For a long radius elbow from NPS 1 up there is nothing to look "
+        "up: the take-off is one and a half times the pipe size.</p>"
+        "<h2>Example 1: flange to elbow</h2>"
+        f"<p>A drawing shows {dim1:.0f} in from the face of an NPS {n1} "
+        "Class 150 weld neck flange to the centre of a long radius 90° "
+        "elbow. The weld procedure calls for a 1/8 in root gap.</p><ol>"
+        f"<li>Flange take-off: {wn['150'][n1]:.2f} in through the hub plus "
+        f"{rf:.2f} in raised face = {tf:.2f} in.</li>"
+        f"<li>Elbow take-off: {a90[n1]:.2f} in.</li>"
+        f"<li>Two welds at 1/8 in: {2 * gap:.2f} in.</li>"
+        f"<li>Cut length: {dim1:.2f} − {tf:.2f} − {a90[n1]:.2f} − "
+        f"{2 * gap:.2f} = <strong>{cut1:.2f} in</strong>.</li></ol>"
+        "<h2>Example 2: a rolling offset</h2>"
+        f"<p>An NPS {n2} line has to move {rise:.0f} in up and {roll:.0f} in "
+        "sideways, using two 45° elbows.</p><ol>"
+        f"<li>True offset: √({rise:.0f}² + {roll:.0f}²) = {true:.2f} in.</li>"
+        f"<li>Travel, centre to centre of the elbows: {true:.2f} × 1.414 = "
+        f"{travel:.2f} in.</li>"
+        f"<li>Two 45° take-offs: 2 × {b45[n2]:.2f} = {2 * b45[n2]:.2f} "
+        "in.</li>"
+        f"<li>Two root gaps: {2 * gap:.2f} in.</li>"
+        f"<li>Cut length: {travel:.2f} − {2 * b45[n2]:.2f} − {2 * gap:.2f} = "
+        f"<strong>{cut2:.2f} in</strong>.</li></ol>"
+        "<p>The rise and the roll are combined first because the pipe runs "
+        "along the diagonal of both. If there is no roll, the offset is just "
+        "the rise.</p>"
+        "<h2>Trimmed elbows</h2>"
+        "<p>When the turn is not 45° or 90°, a 90° elbow is cut down to the "
+        "angle needed. The take-off is then the elbow radius times the "
+        "tangent of half the angle:</p>"
+        '<p class="formula">Take-off = 1.5 × NPS × tan(angle / 2)</p>'
+        + table(["Angle", "tan(angle / 2)", "NPS 4", "NPS 6", "NPS 8",
+                 "NPS 12"], trim,
+                caption="Take-off of a long radius elbow trimmed to an angle.",
+                note="For an elbow cut from a 90° long radius elbow. A "
+                     "factory 45° elbow is made to the rounded B16.9 "
+                     "dimension in the chart above, so use that for one.")
+        + "<h2>Mistakes that scrap a spool</h2><ul>"
+        "<li><strong>Measuring to the wrong point.</strong> Check whether "
+        "the dimension runs to the centreline, the weld end or the flange "
+        "face.</li>"
+        "<li><strong>Forgetting the gaps.</strong> Two welds at 1/8 in is "
+        "1/4 in. Over a run with ten welds it is 1 1/4 in.</li>"
+        "<li><strong>Forgetting the gasket.</strong> Between two flanges, "
+        "allow for the gasket. A 1/8 in gasket closes up a little when it is "
+        "bolted.</li>"
+        "<li><strong>Mixing elbows.</strong> A short radius elbow takes up "
+        f"{a90['6'] - sr90['6']:.0f} in less than a long radius one in "
+        "NPS 6.</li>"
+        "<li><strong>Trusting every fitting.</strong> Fittings have a "
+        "tolerance too. On a tight closing piece, measure the parts on the "
+        "bench.</li></ul>"
+        "<p>Weld shrinkage pulls a joint in by something like a sixteenth "
+        "of an inch, more on heavy wall. Shops that build to close "
+        "tolerances measure their own figure and add it back. On a field "
+        "closure the usual answer is to leave extra length on one end and "
+        "cut it to fit.</p>"
+        '<div class="callout"><p>Dimensions for each fitting: '
+        '<a href="/fittings/90-degree-elbow/">90° elbow</a> · '
+        '<a href="/fittings/45-degree-elbow/">45° elbow</a> · '
+        '<a href="/fittings/straight-tee/">tee</a> · '
+        '<a href="/fittings/concentric-reducer/">reducer</a> · '
+        '<a href="/flanges/weld-neck/">weld neck flange</a>.</p></div>')
+    q = [
+        ("What is the take-off of a 90 degree elbow?",
+         "<p>For a long radius buttweld elbow from NPS 1 up, 1.5 times the "
+         "pipe size: 6 in for NPS 4 and 9 in for NPS 6. A short radius "
+         "elbow takes off one times the size.</p>"),
+        ("What is a rolling offset?",
+         "<p>An offset that moves the line both vertically and sideways. The "
+         "true offset is the square root of rise squared plus roll "
+         "squared.</p>"),
+        ("Where does the 1.414 come from?",
+         "<p>It is the square root of 2. With 45° elbows the pipe is the "
+         "long side of a triangle whose two short sides are both equal to "
+         "the offset.</p>"),
+        ("Does pipe schedule change the take-off?",
+         "<p>No. ASME B16.9 sets fitting dimensions from the nominal size. "
+         "The schedule changes the weld preparation and the bore.</p>"),
+    ]
+    guide("pipe-cut-length",
+          "Pipe Cut Length: Fitting Take-Offs & Offsets",
+          "Work out the length of pipe to cut between fittings: take-off "
+          "chart for elbows, tees and weld neck flanges, with rolling offset "
+          "and trimmed elbow examples.",
+          "Pipe Cut Length and Fitting Take-Offs",
+          "How to get from the dimension on a drawing to the length to cut, "
+          "with a take-off chart and two examples worked through.",
+          body, faq_pairs=q, card_meta="Take-off chart · rolling offset")
+
+
 def section_index(section_slug, section_name, h1, title, desc, lede, groups,
                   intro_html, outro_html, callout):
     """Index for a section of articles.
@@ -9536,7 +10852,8 @@ def guides_index():
              "the site assumes.",
              ["/guides/pipe-schedule-explained/",
               "/guides/nps-vs-dn-explained/",
-              "/guides/pipe-end-connections/"]),
+              "/guides/pipe-end-connections/",
+              "/guides/identify-pipe-size/"]),
             ("Sizing a line and its wall",
              "The usual order of work is to size the bore for the flow, "
              "then find the wall the pressure needs, then pick the "
@@ -9544,6 +10861,7 @@ def guides_index():
              "The guides follow that order and each carries a worked "
              "example with the arithmetic shown.",
              ["/guides/pipe-sizing/",
+              "/guides/pipe-friction-loss/",
               "/guides/pipe-wall-thickness-calculation/",
               "/guides/pipe-material-selection/"]),
             ("Flanged joints",
@@ -9553,6 +10871,11 @@ def guides_index():
              ["/guides/pressure-temperature-derating/",
               "/guides/flange-face-types/",
               "/guides/flange-bolt-torque/"]),
+            ("Fabrication and installation",
+             "Cutting pipe to fit between fittings, and holding the finished "
+             "line up.",
+             ["/guides/pipe-cut-length/",
+              "/guides/pipe-support-spacing/"]),
             ("Testing",
              "What a finished line is pressure tested to, and how the "
              "flange class limits the test.",
@@ -9572,7 +10895,8 @@ def guides_index():
         "the data gives. Where a guide depends on a value that a code "
         "fixes, such as an allowable stress, the value used is stated so "
         "that it can be replaced with the one that applies to your "
-        "job.</p>",
+        "job. To run the same methods on your own figures, use the "
+        '<a href="/calculators/">calculators</a>.</p>',
         "<h2>What the guides leave out</h2>"
         "<p>A pressure design calculation is one check among several. A "
         "real line also has to carry its own weight between supports, "
@@ -9654,6 +10978,9 @@ def homepage(pipes, ftypes, fittings, b165):
             f'{esc(READING[p][0])}</span><span class="card-meta">'
             f'{esc(READING[p][1])}</span></a>' for p in paths)
 
+    calc_cards = feature([
+        "/calculators/pipe-weight/", "/calculators/pipe-flow/",
+        "/calculators/pipe-wall-thickness/"])
     guide_cards = feature([
         "/guides/pipe-schedule-explained/", "/guides/pipe-sizing/",
         "/guides/pipe-wall-thickness-calculation/",
@@ -9791,6 +11118,11 @@ def homepage(pipes, ftypes, fittings, b165):
      because the standards are written in them; millimetres, kilograms per
      metre and bar are shown alongside.</p>
 
+  <h2>Calculators</h2>
+  <p>Choose a size and a schedule and get the answer for real pipe, with the
+     formula shown.</p>
+  <div class="grid">{calc_cards}</div>
+
   <h2>Guides</h2>
   <p>Worked methods for the decisions the tables cannot make for you.</p>
   <div class="grid">{guide_cards}</div>
@@ -9862,8 +11194,8 @@ def about_page(pipes, ftypes, fittings):
             '<p class="lede">A fast, free lookup for the dimensional and rating '
             'data that piping work depends on — with the caveats stated plainly '
             'rather than buried.</p>'
-            f'<p class="byline">Updated <time datetime="{CONTENT_UPDATED}">'
-            f'{long_date(CONTENT_UPDATED)}</time></p></div>'
+            f'<p class="byline">Updated <time datetime="{page_dates("/about/")[1]}">'
+            f'{long_date(page_dates("/about/")[1])}</time></p></div>'
             "<h2>What this is</h2>"
             "<p>PipeData reproduces the dimension and rating tables from the "
             "ASME B16 and B36 series in a form you can read on a phone at a "
@@ -9895,6 +11227,9 @@ def about_page(pipes, ftypes, fittings):
             "to NPS 60, both series.</li>"
             f"<li><strong>ASME B16.9</strong> — {len(fittings)} buttweld fitting "
             "types with their governing dimensions.</li>"
+            '<li><a href="/calculators/">Calculators</a> for pipe weight, '
+            "line size and wall thickness, which read the same data "
+            "files.</li>"
             "<li>Reference tables for NPS/DN conversion, schedules, materials, "
             "bolting, flange faces and pressure-temperature ratings.</li>"
             "</ul>"
@@ -10107,7 +11442,7 @@ def about_page(pipes, ftypes, fittings):
     about_ld = {
         "@context": "https://schema.org", "@type": "AboutPage",
         "name": "About PipeData", "url": SITE + "/about/",
-        "dateModified": CONTENT_UPDATED, "publisher": PUBLISHER_LD,
+        "dateModified": page_dates("/about/")[1], "publisher": PUBLISHER_LD,
     }
     page("/about/", "About PipeData — Piping Specification Reference",
          "PipeData is an independent reference for ASME pipe, flange and "
@@ -10279,7 +11614,9 @@ def privacy_page():
             + "<h2>Printable charts</h2><p>Some pages link to printable versions of our charts, sold as PDF downloads in our Etsy shop, WorkshopCharts. The links carry no tracking parameters. Following one takes you to etsy.com, where Etsy's own privacy policy and cookies apply, and any purchase is handled entirely by Etsy: we never see your payment details.</p>"
             + "<h2>Fonts</h2>" + fonts
             + "<h2>What we never collect</h2>"
-            "<p>There are no accounts, no logins and no forms on this site. We "
+            "<p>There are no accounts and no logins on this site, and no form "
+            "that sends anything to us. The calculators work inside your "
+            "browser, and the figures you enter stay there. We "
             "do not ask for your name, your email address or your employer, and "
             "there is nowhere on the site to give them to us. Nothing you type "
             "into the search box leaves your browser — the search index is a "
@@ -10316,7 +11653,7 @@ def privacy_page():
             "<h2>Contact</h2>"
             f'<p>Questions about any of this: <!--email_off-->'
             f'<a href="mailto:{EMAIL_HTML}">{EMAIL_HTML}</a><!--/email_off-->, '
-            f'or see the <a href="/contact/">contact page</a>.</p><p class="muted">Last updated {long_date(CONTENT_UPDATED)}.</p></div>')
+            f'or see the <a href="/contact/">contact page</a>.</p><p class="muted">Last updated {long_date(page_dates("/privacy/")[1])}.</p></div>')
     page("/privacy/", "Privacy Policy | PipeData",
          "What PipeData loads and what your browser sends to Google, Ahrefs "
          "and Cloudflare: analytics, advertising cookies, consent and "
@@ -10363,7 +11700,7 @@ def not_found():
 
 def sitemap(urls):
     entries = "".join(
-        f"<url><loc>{esc(SITE + u)}</loc><lastmod>{CONTENT_UPDATED}</lastmod>"
+        f"<url><loc>{esc(SITE + u)}</loc><lastmod>{page_dates(u)[1]}</lastmod>"
         f"<changefreq>monthly</changefreq><priority>{p}</priority></url>"
         for u, p in urls)
     write("sitemap.xml",
@@ -10690,7 +12027,18 @@ def main():
     guide_schedule_explained(pipes)
     guide_nps_dn(pipes)
     guide_end_connections(pipes)
+    csizes = calc_sizes(pipes, ss)
+    guide_friction_loss(csizes)
+    guide_support_spacing(csizes)
+    guide_identify_pipe(csizes)
+    guide_cut_length(b165, fittings, csizes)
     guides_index()
+
+    # ---- calculators ----
+    calc_weight(csizes)
+    calc_flow(csizes)
+    calc_wall(csizes)
+    calculators_index()
 
     # ---- top level ----
     homepage(pipes, ftypes, fittings, b165)
@@ -10709,13 +12057,14 @@ def main():
 
     urls = [("/", "1.0"), ("/pipes/", "0.9"), ("/flanges/", "0.9"),
             ("/fittings/", "0.9"), ("/compare/", "0.9"), ("/guides/", "0.9"),
-            ("/reference/", "0.8"),
+            ("/calculators/", "0.9"), ("/reference/", "0.8"),
             ("/flanges/large/", "0.7"),
             ("/about/", "0.4"), ("/contact/", "0.3"), ("/privacy/", "0.2")]
     # Comparison and guide pages are the highest-intent entry points on the
     # site, so they sit above the individual dimension pages in priority.
     urls += [(u, "0.9") for _, u, _ in COMPARE_PAGES]
     urls += [(u, "0.9") for _, u, _ in GUIDE_PAGES]
+    urls += [(u, "0.9") for _, u, _ in CALC_PAGES]
     urls += [(s["url"], "0.8") for s in pipes["sizes"]]
     urls += [(f"/pipes/nps-{s['slug']}/{sched_slug(k)}/", "0.7")
              for s in pipes["sizes"] for k in pipes["schedule_order"]

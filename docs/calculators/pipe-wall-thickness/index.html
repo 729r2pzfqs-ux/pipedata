@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Wall Thickness &amp; Pressure Calculator | PipeData</title>
+<meta name="description" content="Find the schedule for a design pressure with the ASME B31.3 equation, or the pressure each schedule holds. Includes corrosion allowance and mill tolerance.">
+<link rel="canonical" href="https://pipedata.org/calculators/pipe-wall-thickness/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pipe Wall Thickness &amp; Pressure Calculator | PipeData">
+<meta property="og:description" content="Find the schedule for a design pressure with the ASME B31.3 equation, or the pressure each schedule holds. Includes corrosion allowance and mill tolerance.">
+<meta property="og:url" content="https://pipedata.org/calculators/pipe-wall-thickness/">
+<meta property="og:site_name" content="PipeData">
+<meta property="og:image" content="https://pipedata.org/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B4C7E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/style.css?v=60aa764ad8">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pipedata.org/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://pipedata.org/calculators/"},{"@type":"ListItem","position":3,"name":"Pipe Wall Thickness and Pressure Calculator"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pipe Wall Thickness and Pressure Calculator","url":"https://pipedata.org/calculators/pipe-wall-thickness/","description":"Find the schedule for a design pressure with the ASME B31.3 equation, or the pressure each schedule holds. Includes corrosion allowance and mill tolerance.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"PipeData","url":"https://pipedata.org/","email":"info@pipedata.org","logo":{"@type":"ImageObject","url":"https://pipedata.org/logos/logo-icon-512x512.png","width":512,"height":512}}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I use this to find the pressure rating of Schedule 40 pipe?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose the size and read the Schedule 40 row of the table. It is the pressure the wall holds after the tolerance and the allowance in the form are taken off. Pipe has no single pressure rating: the figure changes with the material and the temperature."}},{"@type":"Question","name":"Do the flanges have to match?","acceptedAnswer":{"@type":"Answer","text":"They are rated separately. A wall that holds 1,500 psig does not help if the line has Class 300 flanges. Check the class in the pressure-temperature tables."}},{"@type":"Question","name":"What do I enter for threaded pipe?","acceptedAnswer":{"@type":"Answer","text":"Add the depth of the thread to the corrosion allowance. The thread cuts into the wall, so that metal is not there to hold pressure."}},{"@type":"Question","name":"Is the result good enough to order from?","acceptedAnswer":{"@type":"Answer","text":"It is a check on the arithmetic. The design still has to be made to a current copy of the governing code by someone responsible for it."}}]}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'denied','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','wait_for_update':500,'region':['BE','BG','CZ','DK','DE','EE','IE','GR','ES','FR','HR','IT','CY','LV','LT','LU','HU','MT','NL','AT','PL','PT','RO','SI','SK','FI','SE','GB','CH','IS','LI','NO']});gtag('consent','default',{'analytics_storage':'granted','ad_storage':'granted','ad_user_data':'granted','ad_personalization':'granted'});</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5861928596436289" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YQ4MS7NNDS"></script>
+<script>gtag('js',new Date());gtag('config','G-YQ4MS7NNDS');</script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="VClhZ0gJ5Zmb8aN8g5YR1Q" async></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="20" width="56" height="24" rx="3" fill="#fff" opacity=".92"/><rect x="4" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="52" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="12" y="27" width="40" height="10" rx="2" fill="#2B4C7E"/></svg><span>Pipe<span class="dot">Data</span></span></a>
+    <nav class="site-nav">
+      <a href="/pipes/">Pipe</a>
+      <a href="/flanges/">Flanges</a>
+      <a href="/fittings/">Fittings</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/calculators/">Calculators</a>
+      <a href="/reference/">Reference</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><div class="wrap"><ol><li><a href="/">Home</a></li><li><a href="/calculators/">Calculators</a></li><li><span aria-current="page">Pipe Wall Thickness and Pressure Calculator</span></li></ol></div></nav><div class="wrap"><div class="page-head"><h1>Pipe Wall Thickness and Pressure Calculator</h1><p class="lede">Enter a design pressure to get the lightest schedule that holds it, and the pressure every other wall in the size would hold.</p><p class="byline">By PipeData Editorial · Published <time datetime="2026-12-31">31 December 2026</time> · <a href="/about/#method">How the figures are checked</a></p></div><form class="calc" id="calc" data-kind="wall"><div class="calc-fields"><div class="calc-field"><label for="f-nps">Pipe size</label><select id="f-nps" name="nps"><option value="1/8">NPS 1/8</option><option value="1/4">NPS 1/4</option><option value="3/8">NPS 3/8</option><option value="1/2">NPS 1/2</option><option value="3/4">NPS 3/4</option><option value="1">NPS 1</option><option value="1 1/4">NPS 1 1/4</option><option value="1 1/2">NPS 1 1/2</option><option value="2">NPS 2</option><option value="2 1/2">NPS 2 1/2</option><option value="3">NPS 3</option><option value="3 1/2">NPS 3 1/2</option><option value="4">NPS 4</option><option value="5">NPS 5</option><option value="6" selected>NPS 6</option><option value="8">NPS 8</option><option value="10">NPS 10</option><option value="12">NPS 12</option><option value="14">NPS 14</option><option value="16">NPS 16</option><option value="18">NPS 18</option><option value="20">NPS 20</option><option value="22">NPS 22</option><option value="24">NPS 24</option><option value="26">NPS 26</option><option value="28">NPS 28</option><option value="30">NPS 30</option><option value="32">NPS 32</option><option value="34">NPS 34</option><option value="36">NPS 36</option></select></div><div class="calc-field"><label for="f-p">Design pressure</label><div class="calc-pair"><input id="f-p" name="p" type="text" inputmode="decimal" autocomplete="off" value="900" data-label="Design pressure"><select aria-label="Pressure unit" name="punit"><option value="1" selected>psig</option><option value="14.503773773">bar g</option></select></div></div><div class="calc-field"><label for="f-s">Allowable stress S, psi</label><input id="f-s" name="s" type="text" inputmode="decimal" autocomplete="off" value="20000" data-label="Allowable stress"></div><div class="calc-field"><label for="f-e">Joint quality factor E</label><select id="f-e" name="e"><option value="1" selected>1.00 seamless</option><option value="0.85">0.85 ERW</option><option value="0.6">0.60 furnace butt weld</option></select></div><div class="calc-field"><label for="f-c">Corrosion and thread allowance, in</label><input id="f-c" name="c" type="text" inputmode="decimal" autocomplete="off" value="0.0625" data-label="Corrosion and thread allowance"></div><div class="calc-field"><label for="f-tol">Mill tolerance, %</label><input id="f-tol" name="tol" type="text" inputmode="decimal" autocomplete="off" value="12.5" data-label="Mill tolerance"></div><div class="calc-field"><label for="f-w">Weld strength factor W</label><input id="f-w" name="w" type="text" inputmode="decimal" autocomplete="off" value="1.0" data-label="Weld strength factor"></div><div class="calc-field"><label for="f-y">Coefficient Y</label><input id="f-y" name="y" type="text" inputmode="decimal" autocomplete="off" value="0.4" data-label="Coefficient Y"></div></div></form><noscript><p class="callout">The calculator needs JavaScript. The result below is for the values shown in the form; the formula and the tables further down work without it.</p></noscript><p class="calc-say" id="calc-say" aria-live="polite"><strong>Sch 40 / STD / Sch 40S</strong> (0.280 in) is the lightest listed NPS 6 wall that meets 900 psig on these inputs.</p><dl class="facts" id="calc-out"><div><dt>Pressure design thickness</dt><dd>0.1464 in</dd></div><div><dt>Plus allowance</dt><dd>0.2089 in</dd></div><div><dt>Nominal wall needed</dt><dd>0.2388 in (6.06 mm)</dd></div><div><dt>Barlow, for comparison</dt><dd>0.1491 in</dd></div></dl><div id="data-table-zone" class="table-scroll data-table-zone"><table class="specs"><caption>Every listed wall in the size.</caption><thead><tr><th scope="col">Wall</th><th scope="col">Nominal</th><th scope="col">Left after tolerance and allowance</th><th scope="col">Pressure it holds</th><th scope="col">Meets the pressure?</th></tr></thead><tbody id="calc-rows"><tr><td>Sch 5 / Sch 5S</td><td>0.109 in</td><td>0.0329 in</td><td>199 psig</td><td><span class="na">No</span></td></tr><tr><td>Sch 10 / Sch 10S</td><td>0.134 in</td><td>0.0548 in</td><td>333 psig</td><td><span class="na">No</span></td></tr><tr class="pick"><td>Sch 40 / STD / Sch 40S</td><td>0.280 in</td><td>0.1825 in</td><td>1,127 psig</td><td><span class="yes">Yes</span></td></tr><tr><td>Sch 80 / XS / Sch 80S</td><td>0.432 in</td><td>0.3155 in</td><td>1,980 psig</td><td><span class="yes">Yes</span></td></tr><tr><td>Sch 120</td><td>0.562 in</td><td>0.4293 in</td><td>2,733 psig</td><td><span class="yes">Yes</span></td></tr><tr><td>Sch 160</td><td>0.719 in</td><td>0.5666 in</td><td>3,672 psig</td><td><span class="yes">Yes</span></td></tr><tr><td>XXS</td><td>0.864 in</td><td>0.6935 in</td><td>4,570 psig</td><td><span class="yes">Yes</span></td></tr></tbody></table></div><h2>What the calculator does</h2><p>It solves the internal pressure equation of ASME B31.3 for a straight pipe, adds your allowance, divides by one minus the mill tolerance, and picks the lightest wall made in that size which is at least that thick. The table then runs the sum backwards and gives the pressure each wall would hold, so the same page answers both questions: which schedule for this pressure, and what pressure for this schedule.</p><p class="formula">t = P·D / [2(S·E·W + P·Y)]<br>nominal wall ≥ (t + allowance) / (1 − tolerance)</p><p>Each step is explained, with the reasons behind it, in the <a href="/guides/pipe-wall-thickness-calculation/">wall thickness guide</a>. Its worked example uses the values the form opens with.</p><h2>Getting the stress right</h2><p>The allowable stress is the input that decides the answer, and the calculator cannot supply it. It depends on the material, the grade, the design temperature and the code edition. The 20,000 psi in the form is the value for A106 Grade B seamless carbon steel at moderate temperature. Take yours from the stress table of the code the line is built to, at the design temperature.</p><h2>What moves the wall</h2><p>The same NPS 6 line at 900 psig, changing one input at a time:</p><div class="table-scroll data-table-zone"><table class="specs"><caption>Effect of one change at a time on the opening example.</caption><thead><tr><th scope="col">Change</th><th scope="col">Nominal wall needed</th><th scope="col">Difference</th><th scope="col">Lightest wall that meets it</th></tr></thead><tbody><tr><td><strong>As the form opens</strong></td><td>0.2388 in</td><td>—</td><td>Sch 40 / STD / Sch 40S</td></tr><tr><td><strong>ERW pipe, E = 0.85</strong></td><td>0.2677 in</td><td>+12%</td><td>Sch 40 / STD / Sch 40S</td></tr><tr><td><strong>No corrosion allowance</strong></td><td>0.1673 in</td><td>−30%</td><td>Sch 40 / STD / Sch 40S</td></tr><tr><td><strong>Allowance doubled to 1/8 in</strong></td><td>0.3102 in</td><td>+30%</td><td>Sch 80 / XS / Sch 80S</td></tr><tr><td><strong>Stress down to 17,300 psi</strong></td><td>0.2644 in</td><td>+11%</td><td>Sch 40 / STD / Sch 40S</td></tr><tr><td><strong>Pressure up to 1,500 psig</strong></td><td>0.3471 in</td><td>+45%</td><td>Sch 80 / XS / Sch 80S</td></tr></tbody></table></div><p class="table-note">Worked out by the same equations as the form.</p><p>On a small line the corrosion allowance is often the largest part of the wall. On a large one the pressure term takes over, because it grows with the diameter and the allowance does not.</p><h2>Where the equation stops</h2><p>It applies while the calculated thickness is under one sixth of the outside diameter and the pressure is no more than 0.385 of the allowable stress. Beyond either limit B31.3 asks for special consideration, and the calculator says so and gives no number. It also covers internal pressure only. Weight, thermal expansion, vacuum, burial and branch connections are separate checks, and any of them can call for a heavier wall.</p><h2>Related pages</h2><div class="grid"><a class="card" href="/guides/pipe-wall-thickness-calculation/"><span class="card-title">Pipe wall thickness calculation</span><span class="card-meta">Barlow and ASME B31.3, corrosion allowance and mill tolerance.</span></a><a class="card" href="/compare/seamless-vs-welded-pipe/"><span class="card-title">Seamless vs welded pipe</span><span class="card-meta">Joint factor, size range and cost.</span></a><a class="card" href="/guides/pressure-temperature-derating/"><span class="card-title">Pressure-temperature derating</span><span class="card-meta">Reading a P-T table and interpolating between temperatures.</span></a></div><section class="faq"><h2>Common questions</h2><details><summary>Can I use this to find the pressure rating of Schedule 40 pipe?</summary><div><p>Yes. Choose the size and read the Schedule 40 row of the table. It is the pressure the wall holds after the tolerance and the allowance in the form are taken off. Pipe has no single pressure rating: the figure changes with the material and the temperature.</p></div></details><details><summary>Do the flanges have to match?</summary><div><p>They are rated separately. A wall that holds 1,500 psig does not help if the line has Class 300 flanges. Check the class in the <a href="/reference/pressure-temperature-ratings/">pressure-temperature tables</a>.</p></div></details><details><summary>What do I enter for threaded pipe?</summary><div><p>Add the depth of the thread to the corrosion allowance. The thread cuts into the wall, so that metal is not there to hold pressure.</p></div></details><details><summary>Is the result good enough to order from?</summary><div><p>It is a check on the arithmetic. The design still has to be made to a current copy of the governing code by someone responsible for it.</p></div></details></section></div><script type="application/json" id="pipe-data">[{"n":"1/8","o":0.405,"w":[["10",0.049],["30",0.057],["40",0.068],["STD",0.068],["80",0.095],["XS",0.095],["160",0.124],["XXS",0.19],["10S",0.049],["40S",0.068],["80S",0.095]],"odd":false},{"n":"1/4","o":0.54,"w":[["10",0.065],["30",0.073],["40",0.088],["STD",0.088],["80",0.119],["XS",0.119],["160",0.145],["XXS",0.238],["10S",0.065],["40S",0.088],["80S",0.119]],"odd":false},{"n":"3/8","o":0.675,"w":[["10",0.065],["30",0.073],["40",0.091],["STD",0.091],["80",0.126],["XS",0.126],["160",0.158],["XXS",0.252],["10S",0.065],["40S",0.091],["80S",0.126]],"odd":false},{"n":"1/2","o":0.84,"w":[["5",0.065],["10",0.083],["30",0.095],["40",0.109],["STD",0.109],["80",0.147],["XS",0.147],["160",0.188],["XXS",0.294],["5S",0.065],["10S",0.083],["40S",0.109],["80S",0.147]],"odd":false},{"n":"3/4","o":1.05,"w":[["5",0.065],["10",0.083],["30",0.095],["40",0.113],["STD",0.113],["80",0.154],["XS",0.154],["160",0.219],["XXS",0.308],["5S",0.065],["10S",0.083],["40S",0.113],["80S",0.154]],"odd":false},{"n":"1","o":1.315,"w":[["5",0.065],["10",0.109],["30",0.114],["40",0.133],["STD",0.133],["80",0.179],["XS",0.179],["160",0.25],["XXS",0.358],["5S",0.065],["10S",0.109],["40S",0.133],["80S",0.179]],"odd":false},{"n":"1 1/4","o":1.66,"w":[["5",0.065],["10",0.109],["30",0.117],["40",0.14],["STD",0.14],["80",0.191],["XS",0.191],["160",0.25],["XXS",0.382],["5S",0.065],["10S",0.109],["40S",0.14],["80S",0.191]],"odd":true},{"n":"1 1/2","o":1.9,"w":[["5",0.065],["10",0.109],["30",0.125],["40",0.145],["STD",0.145],["80",0.2],["XS",0.2],["160",0.281],["XXS",0.4],["5S",0.065],["10S",0.109],["40S",0.145],["80S",0.2]],"odd":false},{"n":"2","o":2.375,"w":[["5",0.065],["10",0.109],["30",0.125],["40",0.154],["STD",0.154],["80",0.218],["XS",0.218],["160",0.344],["XXS",0.436],["5S",0.065],["10S",0.109],["40S",0.154],["80S",0.218]],"odd":false},{"n":"2 1/2","o":2.875,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.203],["STD",0.203],["80",0.276],["XS",0.276],["160",0.375],["XXS",0.552],["5S",0.083],["10S",0.12],["40S",0.203],["80S",0.276]],"odd":true},{"n":"3","o":3.5,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.216],["STD",0.216],["80",0.3],["XS",0.3],["160",0.438],["XXS",0.6],["5S",0.083],["10S",0.12],["40S",0.216],["80S",0.3]],"odd":false},{"n":"3 1/2","o":4.0,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.226],["STD",0.226],["80",0.318],["XS",0.318],["5S",0.083],["10S",0.12],["40S",0.226],["80S",0.318]],"odd":true},{"n":"4","o":4.5,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.237],["STD",0.237],["80",0.337],["XS",0.337],["120",0.438],["160",0.531],["XXS",0.674],["5S",0.083],["10S",0.12],["40S",0.237],["80S",0.337]],"odd":false},{"n":"5","o":5.563,"w":[["5",0.109],["10",0.134],["40",0.258],["STD",0.258],["80",0.375],["XS",0.375],["120",0.5],["160",0.625],["XXS",0.75],["5S",0.109],["10S",0.134],["40S",0.258],["80S",0.375]],"odd":true},{"n":"6","o":6.625,"w":[["5",0.109],["10",0.134],["40",0.28],["STD",0.28],["80",0.432],["XS",0.432],["120",0.562],["160",0.719],["XXS",0.864],["5S",0.109],["10S",0.134],["40S",0.28],["80S",0.432]],"odd":false},{"n":"8","o":8.625,"w":[["5",0.109],["10",0.148],["20",0.25],["30",0.277],["40",0.322],["STD",0.322],["60",0.406],["80",0.5],["XS",0.5],["100",0.594],["120",0.719],["140",0.812],["160",0.906],["XXS",0.875],["5S",0.109],["10S",0.148],["40S",0.322],["80S",0.5]],"odd":false},{"n":"10","o":10.75,"w":[["5",0.134],["10",0.165],["20",0.25],["30",0.307],["40",0.365],["STD",0.365],["60",0.5],["80",0.594],["XS",0.5],["100",0.719],["120",0.844],["140",1.0],["160",1.125],["XXS",1.0],["5S",0.134],["10S",0.165],["40S",0.365],["80S",0.5]],"odd":false},{"n":"12","o":12.75,"w":[["5",0.156],["10",0.18],["20",0.25],["30",0.33],["40",0.406],["STD",0.375],["60",0.562],["80",0.688],["XS",0.5],["100",0.844],["120",1.0],["140",1.125],["160",1.312],["XXS",1.0],["5S",0.156],["10S",0.18],["40S",0.375],["80S",0.5]],"odd":false},{"n":"14","o":14.0,"w":[["5",0.156],["10",0.25],["20",0.312],["30",0.375],["40",0.438],["STD",0.375],["60",0.594],["80",0.75],["XS",0.5],["100",0.938],["120",1.094],["140",1.25],["160",1.406],["5S",0.156],["10S",0.188],["40S",0.375],["80S",0.5]],"odd":false},{"n":"16","o":16.0,"w":[["5",0.165],["10",0.25],["20",0.312],["30",0.375],["40",0.5],["STD",0.375],["60",0.656],["80",0.844],["XS",0.5],["100",1.031],["120",1.219],["140",1.438],["160",1.594],["5S",0.165],["10S",0.188],["40S",0.375],["80S",0.5]],"odd":false},{"n":"18","o":18.0,"w":[["5",0.165],["10",0.25],["20",0.312],["30",0.438],["40",0.562],["STD",0.375],["60",0.75],["80",0.938],["XS",0.5],["100",1.156],["120",1.375],["140",1.562],["160",1.781],["5S",0.165],["10S",0.188],["40S",0.375],["80S",0.5]],"odd":false},{"n":"20","o":20.0,"w":[["5",0.188],["10",0.25],["20",0.375],["30",0.5],["40",0.594],["STD",0.375],["60",0.812],["80",1.031],["XS",0.5],["100",1.281],["120",1.5],["140",1.75],["160",1.969],["5S",0.188],["10S",0.218],["40S",0.375],["80S",0.5]],"odd":false},{"n":"22","o":22.0,"w":[["5",0.188],["10",0.25],["20",0.375],["30",0.5],["STD",0.375],["60",0.875],["80",1.125],["XS",0.5],["100",1.375],["120",1.625],["140",1.875],["160",2.125],["5S",0.188],["10S",0.218]],"odd":true},{"n":"24","o":24.0,"w":[["5",0.218],["10",0.25],["20",0.375],["30",0.562],["40",0.688],["STD",0.375],["60",0.969],["80",1.219],["XS",0.5],["100",1.531],["120",1.812],["140",2.062],["160",2.344],["5S",0.218],["10S",0.25],["40S",0.375],["80S",0.5]],"odd":false},{"n":"26","o":26.0,"w":[["10",0.312],["20",0.5],["STD",0.375],["XS",0.5]],"odd":false},{"n":"28","o":28.0,"w":[["10",0.312],["20",0.5],["30",0.625],["STD",0.375],["XS",0.5]],"odd":false},{"n":"30","o":30.0,"w":[["5",0.25],["10",0.312],["20",0.5],["30",0.625],["STD",0.375],["XS",0.5],["5S",0.25],["10S",0.312]],"odd":false},{"n":"32","o":32.0,"w":[["10",0.312],["20",0.5],["30",0.625],["40",0.688],["STD",0.375],["XS",0.5]],"odd":false},{"n":"34","o":34.0,"w":[["10",0.312],["20",0.5],["30",0.625],["40",0.688],["STD",0.375],["XS",0.5]],"odd":false},{"n":"36","o":36.0,"w":[["10",0.312],["20",0.5],["30",0.625],["40",0.75],["STD",0.375],["XS",0.5]],"odd":false}]</script><script src="/js/calculators.js?v=ab4ae29cc4" defer></script></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div>
+        <h3>Pipe</h3>
+        <ul>
+          <li><a href="/pipes/">All NPS sizes</a></li>
+          <li><a href="/pipes/schedule-40/">Schedule 40</a></li>
+          <li><a href="/pipes/schedule-80/">Schedule 80</a></li>
+          <li><a href="/reference/pipe-weight-chart/">Weight chart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Flanges &amp; fittings</h3>
+        <ul>
+          <li><a href="/flanges/weld-neck/">Weld neck</a></li>
+          <li><a href="/flanges/blind/">Blind</a></li>
+          <li><a href="/flanges/large/">Large diameter (B16.47)</a></li>
+          <li><a href="/fittings/90-degree-elbow/">90° LR elbow</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Compare</h3>
+        <ul>
+          <li><a href="/compare/">All comparisons</a></li>
+          <li><a href="/compare/schedule-40-vs-schedule-80/">Sch 40 vs Sch 80</a></li>
+          <li><a href="/compare/class-150-vs-class-300/">Class 150 vs 300</a></li>
+          <li><a href="/compare/weld-neck-vs-slip-on-flange/">Weld neck vs slip-on</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Guides</h3>
+        <ul>
+          <li><a href="/guides/">All guides</a></li>
+          <li><a href="/guides/pipe-sizing/">Pipe sizing</a></li>
+          <li><a href="/guides/pipe-wall-thickness-calculation/">Wall thickness</a></li>
+          <li><a href="/guides/flange-bolt-torque/">Bolt torque</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul>
+          <li><a href="/calculators/pipe-weight/">Pipe weight</a></li>
+          <li><a href="/calculators/pipe-flow/">Pipe size and flow</a></li>
+          <li><a href="/calculators/pipe-wall-thickness/">Wall thickness</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reference</h3>
+        <ul>
+          <li><a href="/reference/nps-dn-conversion/">NPS to DN</a></li>
+          <li><a href="/reference/schedule-chart/">Schedule chart</a></li>
+          <li><a href="/reference/pressure-temperature-ratings/">P-T ratings</a></li>
+          <li><a href="/reference/material-grades/">Material grades</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <p><strong>Reference only.</strong> PipeData reproduces dimensional and rating
+      data from published industry standards for quick lookup. It is not a substitute
+      for the standards themselves. Confirm every dimension against a current copy of
+      the governing ASME, ASTM or API document before fabrication, procurement or
+      design. PipeData is an independent project and is not affiliated with ASME,
+      ASTM, API or MSS.</p>
+      <p>© 2026 PipeData.org · <!--email_off--><a href="mailto:info&#64;pipedata&#46;org">info&#64;pipedata&#46;org</a><!--/email_off--></p>
+    </div>
+  </div>
+</footer>
+<script src="/js/search.js?v=55fd0a7961" defer></script>
+</body>
+</html>

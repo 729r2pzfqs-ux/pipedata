@@ -17,9 +17,10 @@ ASME B16 and B36 standards. Imperial primary, metric alongside.
 | ASME A13.1 | Pipe marker colour scheme and legend sizing | 1 |
 | Reference | NPS/DN, schedules, P-T ratings, materials, bolting, faces | 12 + index |
 | Compare | Schedule, flange type, flange class, material and fitting pairs | 24 + index |
-| Guides | Sizing, wall thickness, test pressure, torque, material choice | 10 + index |
+| Guides | Sizing, friction loss, wall thickness, supports, cut lengths, torque, materials | 14 + index |
+| Calculators | Pipe weight, size and flow, wall thickness and pressure | 3 + index |
 
-765 pages are built. 168 are indexed and in the sitemap; the rest are kept
+773 pages are built. 176 are indexed and in the sitemap; the rest are kept
 live as `noindex`: the single-row extracts (see below), the four trade-size
 pipe pages, and notices at the addresses of flanges and pipe schedules the
 standards do not publish.
@@ -166,6 +167,8 @@ page wherever a value is derived rather than tabulated.
 data/       YAML spec tables — the only place to edit data
 static/     CSS, JS, favicon source; copied verbatim into docs/
 generate.py Builds docs/ from data/ + static/
+calc.py     Formulas behind the calculators and the newer guides
+scripts/    check_calculators.js: compares calc.py with the browser script
 diagrams.py Inline SVG figures, imported by generate.py
 make_assets.py  Rasterises static/favicon.svg into PNG/ICO/OG card
 docs/       Build output. GitHub Pages serves from here. Never hand-edit.
@@ -227,6 +230,10 @@ names no individual and claims no engineering credentials, and the About page
 says so. `STANDARDS` lists the latest edition known of each standard; the site
 does not claim to be transcribed from any one edition.
 
+A page written or changed later than those two dates goes in `PAGE_DATES`, which
+feeds the same places for that page alone. Use it instead of moving the site-wide
+date when only a few pages have changed.
+
 AdSense is omitted from `404.html` (`ads=False`), since an ad may not be shown
 on a page with no content.
 
@@ -242,6 +249,26 @@ it to `COMPARE_PAGES` / `GUIDE_PAGES` for the section index, and registers it fo
 search. A new page needs a call in `main()` and nothing else — the index, the
 sitemap and both audits pick it up from the registry. Keep the call in the order
 you want it to appear on the index.
+
+### Calculators
+
+Each formula exists twice: in `calc.py`, which `generate.py` uses to print the
+opening result into the page, and in `static/js/calculators.js`, which runs in
+the browser. After changing either, run
+
+```sh
+node scripts/check_calculators.js
+```
+
+It compares the two over a grid of inputs and fails on any difference. Pipe sizes
+and walls are written into each calculator page from `data/`. Size pages link to
+a calculator with the size preset (`#nps=4`); it is a fragment and not a query
+string so that it does not create a second address for the page.
+
+The support spacings in `B311_SPANS` were confirmed against one published
+reproduction of ASME B31.1 Table 121.5 only, and the page says so. The fitting
+L/D ratios in `EQUIV_LD` come from published tables that quote Crane TP-410, not
+from the paper itself, and the friction guide says so.
 
 ## Analytics
 

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Friction Loss: Darcy-Weisbach &amp; Fittings</title>
+<meta name="description" content="Friction loss in steel pipe with the Darcy-Weisbach equation: psi per 100 ft for Schedule 40, equivalent length of fittings and a full worked example.">
+<link rel="canonical" href="https://pipedata.org/guides/pipe-friction-loss/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pipe Friction Loss: Darcy-Weisbach &amp; Fittings">
+<meta property="og:description" content="Friction loss in steel pipe with the Darcy-Weisbach equation: psi per 100 ft for Schedule 40, equivalent length of fittings and a full worked example.">
+<meta property="og:url" content="https://pipedata.org/guides/pipe-friction-loss/">
+<meta property="og:site_name" content="PipeData">
+<meta property="og:image" content="https://pipedata.org/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B4C7E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/style.css?v=60aa764ad8">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pipedata.org/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://pipedata.org/guides/"},{"@type":"ListItem","position":3,"name":"Friction Loss in Steel Pipe"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Friction Loss in Steel Pipe","description":"Friction loss in steel pipe with the Darcy-Weisbach equation: psi per 100 ft for Schedule 40, equivalent length of fittings and a full worked example.","articleSection":"Guides","inLanguage":"en","mainEntityOfPage":{"@type":"WebPage","@id":"https://pipedata.org/guides/pipe-friction-loss/"},"url":"https://pipedata.org/guides/pipe-friction-loss/","image":"https://pipedata.org/og-default.png","datePublished":"2026-12-31","dateModified":"2026-12-31","author":{"@type":"Organization","name":"PipeData Editorial","url":"https://pipedata.org/about/"},"publisher":{"@type":"Organization","name":"PipeData","url":"https://pipedata.org/","email":"info@pipedata.org","logo":{"@type":"ImageObject","url":"https://pipedata.org/logos/logo-icon-512x512.png","width":512,"height":512}}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much does friction loss change if I go up one pipe size?","acceptedAnswer":{"@type":"Answer","text":"For 400 gpm of water, moving from NPS 4 to NPS 6 in Schedule 40 cuts the loss from 3.7 to 0.47 psi per 100 ft, about 8 times less."}},{"@type":"Question","name":"What is a normal friction loss for a water line?","acceptedAnswer":{"@type":"Answer","text":"There is no fixed rule. Around 1 to 4 psi per 100 ft is a common design range for pumped water lines, with lower figures for suction lines and long transfer lines."}},{"@type":"Question","name":"Is the Darcy friction factor the same as the Fanning factor?","acceptedAnswer":{"@type":"Answer","text":"No. The Darcy factor is four times the Fanning factor. Laminar flow is the quick test: Darcy is 64/Re and Fanning is 16/Re."}},{"@type":"Question","name":"How many psi is a foot of head?","acceptedAnswer":{"@type":"Answer","text":"For water at 60 °F, 0.433 psi. For another liquid multiply by its specific gravity."}}]}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'denied','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','wait_for_update':500,'region':['BE','BG','CZ','DK','DE','EE','IE','GR','ES','FR','HR','IT','CY','LV','LT','LU','HU','MT','NL','AT','PL','PT','RO','SI','SK','FI','SE','GB','CH','IS','LI','NO']});gtag('consent','default',{'analytics_storage':'granted','ad_storage':'granted','ad_user_data':'granted','ad_personalization':'granted'});</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5861928596436289" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YQ4MS7NNDS"></script>
+<script>gtag('js',new Date());gtag('config','G-YQ4MS7NNDS');</script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="VClhZ0gJ5Zmb8aN8g5YR1Q" async></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="20" width="56" height="24" rx="3" fill="#fff" opacity=".92"/><rect x="4" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="52" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="12" y="27" width="40" height="10" rx="2" fill="#2B4C7E"/></svg><span>Pipe<span class="dot">Data</span></span></a>
+    <nav class="site-nav">
+      <a href="/pipes/">Pipe</a>
+      <a href="/flanges/">Flanges</a>
+      <a href="/fittings/">Fittings</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/calculators/">Calculators</a>
+      <a href="/reference/">Reference</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><div class="wrap"><ol><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li><span aria-current="page">Friction Loss in Steel Pipe</span></li></ol></div></nav><div class="wrap"><div class="page-head"><h1>Friction Loss in Steel Pipe</h1><p class="lede">How much pressure a line uses up, from the pipe, the fittings and the height, with a table for Schedule 40 and one example worked through.</p><p class="byline">By PipeData Editorial · Published <time datetime="2026-12-31">31 December 2026</time> · <a href="/about/#method">How the figures are checked</a></p></div><dl class="facts"><div><dt>Equation</dt><dd>Darcy-Weisbach</dd></div><div><dt>Friction factor</dt><dd>Colebrook, f = 64/Re if laminar</dd></div><div><dt>Clean steel roughness</dt><dd>0.0018 in</dd></div><div><dt>Water, per foot of rise</dt><dd>0.433 psi</dd></div></dl><div class="callout"><p><strong>Short answer.</strong> Friction loss rises with roughly the square of the flow and falls with roughly the fifth power of the bore. One pipe size up is therefore a large change: 400 gpm of water loses 3.7 psi per 100 ft in NPS 4 Schedule 40 and 0.47 psi in NPS 6.</p></div><h2>The equation</h2><p>Darcy-Weisbach gives the pressure used up in pushing a liquid along a straight pipe:</p><p class="formula">ΔP = f × (L / D) × ρv² / 2g</p><p>L and D are in the same unit, v is in ft/s, ρ in lb/ft³ and g is 32.174 ft/s². Divide by 144 to turn lb/ft² into psi. The only part that takes any work is <em>f</em>, the friction factor, which depends on two ratios: the Reynolds number, and the roughness of the wall against the bore.</p><h2>Friction loss in Schedule 40 pipe</h2><p>Water at 60 °F in clean steel pipe. The large figure is the loss in psi per 100 ft and the small one is the flow that gives that velocity.</p><div id="data-table-zone" class="table-scroll data-table-zone"><table class="specs"><caption>Friction loss of water in Schedule 40 pipe, psi per 100 ft.</caption><thead><tr><th scope="col">Size</th><th scope="col">Bore</th><th scope="col">4 ft/s</th><th scope="col">6 ft/s</th><th scope="col">8 ft/s</th><th scope="col">10 ft/s</th></tr></thead><tbody><tr><td><strong><a href="/pipes/nps-1/">NPS 1</a></strong></td><td>1.049 in</td><td>3.41<span class="mm">11 gpm</span></td><td>7.28<span class="mm">16 gpm</span></td><td>12.55<span class="mm">22 gpm</span></td><td>19.21<span class="mm">27 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-1-1-2/">NPS 1 1/2</a></strong></td><td>1.610 in</td><td>1.99<span class="mm">25 gpm</span></td><td>4.24<span class="mm">38 gpm</span></td><td>7.32<span class="mm">51 gpm</span></td><td>11.22<span class="mm">63 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-2/">NPS 2</a></strong></td><td>2.067 in</td><td>1.45<span class="mm">42 gpm</span></td><td>3.11<span class="mm">63 gpm</span></td><td>5.36<span class="mm">84 gpm</span></td><td>8.22<span class="mm">105 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-3/">NPS 3</a></strong></td><td>3.068 in</td><td>0.89<span class="mm">92 gpm</span></td><td>1.91<span class="mm">138 gpm</span></td><td>3.29<span class="mm">184 gpm</span></td><td>5.04<span class="mm">230 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-4/">NPS 4</a></strong></td><td>4.026 in</td><td>0.64<span class="mm">159 gpm</span></td><td>1.36<span class="mm">238 gpm</span></td><td>2.36<span class="mm">317 gpm</span></td><td>3.61<span class="mm">397 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-6/">NPS 6</a></strong></td><td>6.065 in</td><td>0.39<span class="mm">360 gpm</span></td><td>0.83<span class="mm">540 gpm</span></td><td>1.43<span class="mm">720 gpm</span></td><td>2.19<span class="mm">900 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-8/">NPS 8</a></strong></td><td>7.981 in</td><td>0.28<span class="mm">624 gpm</span></td><td>0.59<span class="mm">936 gpm</span></td><td>1.03<span class="mm">1,247 gpm</span></td><td>1.57<span class="mm">1,559 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-10/">NPS 10</a></strong></td><td>10.020 in</td><td>0.21<span class="mm">983 gpm</span></td><td>0.45<span class="mm">1,475 gpm</span></td><td>0.78<span class="mm">1,966 gpm</span></td><td>1.20<span class="mm">2,458 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-12/">NPS 12</a></strong></td><td>11.938 in</td><td>0.17<span class="mm">1,396 gpm</span></td><td>0.36<span class="mm">2,093 gpm</span></td><td>0.63<span class="mm">2,791 gpm</span></td><td>0.97<span class="mm">3,489 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-16/">NPS 16</a></strong></td><td>15.000 in</td><td>0.13<span class="mm">2,203 gpm</span></td><td>0.28<span class="mm">3,305 gpm</span></td><td>0.48<span class="mm">4,406 gpm</span></td><td>0.74<span class="mm">5,508 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-20/">NPS 20</a></strong></td><td>18.812 in</td><td>0.10<span class="mm">3,465 gpm</span></td><td>0.21<span class="mm">5,198 gpm</span></td><td>0.37<span class="mm">6,931 gpm</span></td><td>0.56<span class="mm">8,663 gpm</span></td></tr><tr><td><strong><a href="/pipes/nps-24/">NPS 24</a></strong></td><td>22.624 in</td><td>0.08<span class="mm">5,012 gpm</span></td><td>0.17<span class="mm">7,518 gpm</span></td><td>0.29<span class="mm">10,024 gpm</span></td><td>0.45<span class="mm">12,530 gpm</span></td></tr></tbody></table></div><p class="table-note">Calculated with the Colebrook equation, roughness 0.0018 in, density 62.37 lb/ft³ and viscosity 1.121 cP. No margin for age has been added.</p><p>Read down a column and the pattern is plain. At the same velocity a small line loses far more pressure per foot than a large one, because more of its water is close to the wall. That is why a single velocity rule cannot size every line: 8 ft/s is reasonable in NPS 12 and expensive in NPS 2.</p><h2>Worked example</h2><p>400 gpm of water at 60 °F runs through 600 ft of NPS 6 Schedule 40 pipe with six long radius elbows, two gate valves and a check valve. The far end is 30 ft higher than the pump.</p><ol><li><strong>Velocity.</strong> The bore is 6.065 in and the flow area 28.89 in², so v = 400 / (3.117 × 28.89) = 4.44 ft/s.</li><li><strong>Reynolds number.</strong> Re = ρvD/μ = 185,891. Well above 4,000, so the flow is turbulent.</li><li><strong>Friction factor.</strong> Relative roughness is 0.0018 / 6.065 = 0.00030. Colebrook gives f = 0.0179.</li><li><strong>Loss per 100 ft.</strong> 0.469 psi.</li><li><strong>Fittings.</strong> Six elbows at 14, two gate valves at 8 and a check valve at 100 make 200 pipe diameters, or 101 ft of extra pipe.</li><li><strong>Total friction.</strong> 0.469 × (600 + 101) / 100 = 3.3 psi.</li><li><strong>Height.</strong> 30 ft × 0.433 = 13.0 psi.</li></ol><p>The pump has to supply 16.3 psi more than the pressure needed at the far end, and 80% of that is height, which no change of pipe size will reduce.</p><h2>Allowing for fittings</h2><p>A fitting is counted as the length of straight pipe that would lose the same pressure. The ratio L/D is close to constant for a type of fitting, so one number covers all sizes:</p><div class="table-scroll data-table-zone"><table class="specs"><caption>Equivalent length of common fittings, in Schedule 40 pipe.</caption><thead><tr><th scope="col">Fitting</th><th scope="col">L/D</th><th scope="col">NPS 2</th><th scope="col">NPS 4</th><th scope="col">NPS 8</th></tr></thead><tbody><tr><td><strong>90° long radius elbow, buttweld</strong></td><td>14</td><td>2.4 ft</td><td>4.7 ft</td><td>9.3 ft</td></tr><tr><td><strong>90° short radius elbow, buttweld</strong></td><td>20</td><td>3.4 ft</td><td>6.7 ft</td><td>13 ft</td></tr><tr><td><strong>90° standard elbow, threaded</strong></td><td>30</td><td>5.2 ft</td><td>10 ft</td><td>20 ft</td></tr><tr><td><strong>Tee, flow straight through</strong></td><td>20</td><td>3.4 ft</td><td>6.7 ft</td><td>13 ft</td></tr><tr><td><strong>Tee, flow through the branch</strong></td><td>60</td><td>10 ft</td><td>20 ft</td><td>40 ft</td></tr><tr><td><strong>Gate valve, full bore, open</strong></td><td>8</td><td>1.4 ft</td><td>2.7 ft</td><td>5.3 ft</td></tr><tr><td><strong>Swing check valve, conventional</strong></td><td>100</td><td>17 ft</td><td>34 ft</td><td>67 ft</td></tr><tr><td><strong>Globe valve, open</strong></td><td>340</td><td>59 ft</td><td>114 ft</td><td>226 ft</td></tr></tbody></table></div><p class="table-note">L/D ratios for fully turbulent flow, taken from published tables that quote Crane Technical Paper 410. We have not checked them against the paper itself. Valves vary by make; use the manufacturer's flow coefficient for anything that matters.</p><p>Published tables differ on the long radius elbow, with figures from 14 to 20. The 14 here is for a buttweld elbow with a bend radius of 1.5 pipe diameters, and 20 is for a short radius elbow with a bend radius of 1. Using 20 for all six elbows in the example above would add 18 ft of pipe, or 0.09 psi.</p><p>Elbows and open gate valves barely count on a long run. A globe valve does: one of them in NPS 4 is worth 114 ft of pipe.</p><h2>Old pipe</h2><p>The table is for clean steel. Corrosion and scale roughen the wall and take up part of the bore. Roughness alone is not the worst of it: going from 0.0018 to 0.006 in raises the loss in this example from 0.47 to 0.55 psi per 100 ft. Losing a quarter of an inch of diameter to scale adds about 23% more on its own. If a water line has to last decades, that is the argument for the next size up.</p><h2>When the method does not apply</h2><p>The equation assumes a liquid of constant density. A gas expands as its pressure falls and speeds up along the line, so beyond a small pressure drop it needs a compressible flow equation. Flashing liquids, slurries and two-phase mixtures need their own methods too.</p><div class="callout"><p>To run your own figures, use the <a href="/calculators/pipe-flow/">pipe size and flow calculator</a>. To choose a velocity first, see <a href="/guides/pipe-sizing/">pipe sizing by flow rate</a>.</p></div><section class="faq"><h2>Common questions</h2><details><summary>How much does friction loss change if I go up one pipe size?</summary><div><p>For 400 gpm of water, moving from NPS 4 to NPS 6 in Schedule 40 cuts the loss from 3.7 to 0.47 psi per 100 ft, about 8 times less.</p></div></details><details><summary>What is a normal friction loss for a water line?</summary><div><p>There is no fixed rule. Around 1 to 4 psi per 100 ft is a common design range for pumped water lines, with lower figures for suction lines and long transfer lines.</p></div></details><details><summary>Is the Darcy friction factor the same as the Fanning factor?</summary><div><p>No. The Darcy factor is four times the Fanning factor. Laminar flow is the quick test: Darcy is 64/Re and Fanning is 16/Re.</p></div></details><details><summary>How many psi is a foot of head?</summary><div><p>For water at 60 °F, 0.433 psi. For another liquid multiply by its specific gravity.</p></div></details></section></div></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div>
+        <h3>Pipe</h3>
+        <ul>
+          <li><a href="/pipes/">All NPS sizes</a></li>
+          <li><a href="/pipes/schedule-40/">Schedule 40</a></li>
+          <li><a href="/pipes/schedule-80/">Schedule 80</a></li>
+          <li><a href="/reference/pipe-weight-chart/">Weight chart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Flanges &amp; fittings</h3>
+        <ul>
+          <li><a href="/flanges/weld-neck/">Weld neck</a></li>
+          <li><a href="/flanges/blind/">Blind</a></li>
+          <li><a href="/flanges/large/">Large diameter (B16.47)</a></li>
+          <li><a href="/fittings/90-degree-elbow/">90° LR elbow</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Compare</h3>
+        <ul>
+          <li><a href="/compare/">All comparisons</a></li>
+          <li><a href="/compare/schedule-40-vs-schedule-80/">Sch 40 vs Sch 80</a></li>
+          <li><a href="/compare/class-150-vs-class-300/">Class 150 vs 300</a></li>
+          <li><a href="/compare/weld-neck-vs-slip-on-flange/">Weld neck vs slip-on</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Guides</h3>
+        <ul>
+          <li><a href="/guides/">All guides</a></li>
+          <li><a href="/guides/pipe-sizing/">Pipe sizing</a></li>
+          <li><a href="/guides/pipe-wall-thickness-calculation/">Wall thickness</a></li>
+          <li><a href="/guides/flange-bolt-torque/">Bolt torque</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul>
+          <li><a href="/calculators/pipe-weight/">Pipe weight</a></li>
+          <li><a href="/calculators/pipe-flow/">Pipe size and flow</a></li>
+          <li><a href="/calculators/pipe-wall-thickness/">Wall thickness</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reference</h3>
+        <ul>
+          <li><a href="/reference/nps-dn-conversion/">NPS to DN</a></li>
+          <li><a href="/reference/schedule-chart/">Schedule chart</a></li>
+          <li><a href="/reference/pressure-temperature-ratings/">P-T ratings</a></li>
+          <li><a href="/reference/material-grades/">Material grades</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <p><strong>Reference only.</strong> PipeData reproduces dimensional and rating
+      data from published industry standards for quick lookup. It is not a substitute
+      for the standards themselves. Confirm every dimension against a current copy of
+      the governing ASME, ASTM or API document before fabrication, procurement or
+      design. PipeData is an independent project and is not affiliated with ASME,
+      ASTM, API or MSS.</p>
+      <p>© 2026 PipeData.org · <!--email_off--><a href="mailto:info&#64;pipedata&#46;org">info&#64;pipedata&#46;org</a><!--/email_off--></p>
+    </div>
+  </div>
+</footer>
+<script src="/js/search.js?v=55fd0a7961" defer></script>
+</body>
+</html>

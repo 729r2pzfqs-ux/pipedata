@@ -671,3 +671,60 @@ circle.dg-hole.dg-edge { fill: var(--surface); }
 .wc-bar a.wc-bar-p:hover{background:rgba(255,255,255,.12);color:#fff}
 .wc-bar-ps{display:none}
 @media (max-width:540px){.wc-bar-pl{display:none}.wc-bar-ps{display:inline}.wc-bar a.wc-bar-p{padding:.4rem .1rem;box-shadow:none;text-decoration:underline}.wc-bar-in{gap:.5rem}.wc-bar-in:has(.wc-bar-p) .wc-bar-t{display:none}.wc-bar-in:has(.wc-bar-p) .wc-bar-b{margin-left:auto}}
+
+/* ---------- calculators ---------- */
+
+.calc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--orange);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.2rem 1.25rem 1.3rem;
+  margin: 0 0 1.2rem;
+}
+.calc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 1rem 1.1rem;
+}
+.calc-field label, .calc-field .lab {
+  display: block;
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--steel);
+  margin-bottom: .25rem;
+}
+.calc-field input, .calc-field select {
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0 .7rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #8A95A3;
+  border-radius: var(--radius);
+}
+.calc-field input:focus-visible, .calc-field select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 1px;
+}
+.calc-pair { display: flex; gap: .4rem; }
+.calc-pair input { flex: 1 1 60%; }
+.calc-pair select { flex: 0 0 7.4rem; }
+.calc-check { display: flex; gap: .55rem; align-items: flex-start; font-size: .9rem; margin: 1rem 0 0; }
+.calc-check input { width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; flex: 0 0 auto; }
+.calc-say {
+  font-size: 1.1rem;
+  line-height: 1.45;
+  background: var(--th-bg);
+  border-left: 4px solid var(--orange);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: .9rem 1.1rem;
+  margin: 0 0 1rem;
+}
+table.specs tbody tr.pick, table.specs tbody tr.pick:hover { background: #FDF1E7; }
+.calc .google-auto-placed, .calc ins.adsbygoogle { display: none !important; }
+.calc-links { font-size: .95rem; }

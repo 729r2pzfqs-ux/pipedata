@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Size &amp; Flow Calculator (GPM to NPS) | PipeData</title>
+<meta name="description" content="Find the pipe size for a flow rate. Enter gpm, m³/h or L/s and get the NPS, velocity, Reynolds number and friction loss from the real bore of the schedule.">
+<link rel="canonical" href="https://pipedata.org/calculators/pipe-flow/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pipe Size &amp; Flow Calculator (GPM to NPS) | PipeData">
+<meta property="og:description" content="Find the pipe size for a flow rate. Enter gpm, m³/h or L/s and get the NPS, velocity, Reynolds number and friction loss from the real bore of the schedule.">
+<meta property="og:url" content="https://pipedata.org/calculators/pipe-flow/">
+<meta property="og:site_name" content="PipeData">
+<meta property="og:image" content="https://pipedata.org/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B4C7E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/style.css?v=60aa764ad8">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pipedata.org/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://pipedata.org/calculators/"},{"@type":"ListItem","position":3,"name":"Pipe Size and Flow Calculator"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pipe Size and Flow Calculator","url":"https://pipedata.org/calculators/pipe-flow/","description":"Find the pipe size for a flow rate. Enter gpm, m³/h or L/s and get the NPS, velocity, Reynolds number and friction loss from the real bore of the schedule.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"PipeData","url":"https://pipedata.org/","email":"info@pipedata.org","logo":{"@type":"ImageObject","url":"https://pipedata.org/logos/logo-icon-512x512.png","width":512,"height":512}}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What size pipe do I need for 100 gpm?","acceptedAnswer":{"@type":"Answer","text":"In Schedule 40, NPS 3 carries 100 gpm at 4.3 ft/s, which is within the 8 ft/s often used for a pumped discharge line. Enter your own limit above; a suction line needs a larger size."}},{"@type":"Question","name":"Does the calculator use the inside diameter?","acceptedAnswer":{"@type":"Answer","text":"Yes. It takes the outside diameter and wall for the size and schedule, and works from the bore that leaves."}},{"@type":"Question","name":"Can I use it for oil or glycol?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you enter the density and viscosity at the operating temperature. For a thick liquid check the flow regime in the result: laminar flow follows a different friction law, which the calculator applies below a Reynolds number of 2,000."}},{"@type":"Question","name":"Why is my friction loss different from a Hazen-Williams chart?","acceptedAnswer":{"@type":"Answer","text":"Hazen-Williams uses a fixed C value for the pipe and ignores viscosity, so it suits water near room temperature and nothing else. The method here follows the Reynolds number and the roughness instead. Differences of 10% or more are normal."}}]}</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{'analytics_storage':'denied','ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied','wait_for_update':500,'region':['BE','BG','CZ','DK','DE','EE','IE','GR','ES','FR','HR','IT','CY','LV','LT','LU','HU','MT','NL','AT','PL','PT','RO','SI','SK','FI','SE','GB','CH','IS','LI','NO']});gtag('consent','default',{'analytics_storage':'granted','ad_storage':'granted','ad_user_data':'granted','ad_personalization':'granted'});</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5861928596436289" crossorigin="anonymous"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YQ4MS7NNDS"></script>
+<script>gtag('js',new Date());gtag('config','G-YQ4MS7NNDS');</script>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="VClhZ0gJ5Zmb8aN8g5YR1Q" async></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="20" width="56" height="24" rx="3" fill="#fff" opacity=".92"/><rect x="4" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="52" y="20" width="8" height="24" rx="2" fill="#D35400"/><rect x="12" y="27" width="40" height="10" rx="2" fill="#2B4C7E"/></svg><span>Pipe<span class="dot">Data</span></span></a>
+    <nav class="site-nav">
+      <a href="/pipes/">Pipe</a>
+      <a href="/flanges/">Flanges</a>
+      <a href="/fittings/">Fittings</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/calculators/">Calculators</a>
+      <a href="/reference/">Reference</a>
+      <a href="/about/">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><div class="wrap"><ol><li><a href="/">Home</a></li><li><a href="/calculators/">Calculators</a></li><li><span aria-current="page">Pipe Size and Flow Calculator</span></li></ol></div></nav><div class="wrap"><div class="page-head"><h1>Pipe Size and Flow Calculator</h1><p class="lede">Enter a flow rate and a velocity limit to get the smallest standard size that carries it, with the friction loss over your run.</p><p class="byline">By PipeData Editorial · Published <time datetime="2026-12-31">31 December 2026</time> · <a href="/about/#method">How the figures are checked</a></p></div><form class="calc" id="calc" data-kind="flow"><div class="calc-fields"><div class="calc-field"><label for="f-flow">Flow rate</label><div class="calc-pair"><input id="f-flow" name="flow" type="text" inputmode="decimal" autocomplete="off" value="400" data-label="Flow rate"><select aria-label="Flow unit" name="funit"><option value="1" selected>US gpm</option><option value="4.402867539">m³/h</option><option value="15.85032314">L/s</option></select></div></div><div class="calc-field"><label for="f-vmax">Maximum velocity, ft/s</label><input id="f-vmax" name="vmax" type="text" inputmode="decimal" autocomplete="off" value="8" data-label="Maximum velocity"></div><div class="calc-field"><label for="f-dpmax">Max friction, psi per 100 ft (optional)</label><input id="f-dpmax" name="dpmax" type="text" inputmode="decimal" autocomplete="off" value="" data-label="Maximum friction loss"></div><div class="calc-field"><label for="f-sched">Schedule</label><select id="f-sched" name="sched"><option value="10">Schedule 10</option><option value="40" selected>Schedule 40</option><option value="STD">Standard (STD)</option><option value="80">Schedule 80</option><option value="XS">Extra Strong (XS)</option><option value="160">Schedule 160</option><option value="5S">Schedule 5S (stainless)</option><option value="10S">Schedule 10S (stainless)</option><option value="40S">Schedule 40S (stainless)</option><option value="80S">Schedule 80S (stainless)</option></select></div><div class="calc-field"><label for="f-len">Length of run, ft</label><input id="f-len" name="len" type="text" inputmode="decimal" autocomplete="off" value="100" data-label="Length of run"></div><div class="calc-field"><label for="f-eps">Pipe surface</label><select id="f-eps" name="eps"><option value="0.0018" selected>Clean steel, 0.0018 in</option><option value="0.006">Galvanized, 0.006 in</option><option value="0.0006">Stainless, 0.0006 in</option></select></div><div class="calc-field"><label for="f-fluid">Fluid</label><select id="f-fluid" name="fluid"><option value="">Other: enter it below</option><option value="62.43|1.545">Water, 40 °F</option><option value="62.37|1.121" selected>Water, 60 °F</option><option value="61.99|0.681">Water, 100 °F</option><option value="61.38|0.466">Water, 140 °F</option><option value="60.58|0.344">Water, 180 °F</option></select></div><div class="calc-field"><label for="f-rho">Density, lb/ft³</label><input id="f-rho" name="rho" type="text" inputmode="decimal" autocomplete="off" value="62.37" data-label="Density"></div><div class="calc-field"><label for="f-cp">Viscosity, cP</label><input id="f-cp" name="cp" type="text" inputmode="decimal" autocomplete="off" value="1.121" data-label="Viscosity"></div></div><label class="calc-check"><input type="checkbox" name="odd" checked> <span>Skip sizes that many piping specifications leave out (NPS 1 1/4, 2 1/2, 3 1/2, 5 and 22)</span></label><div></div></form><noscript><p class="callout">The calculator needs JavaScript. The result below is for the values shown in the form; the formula and the tables further down work without it.</p></noscript><p class="calc-say" id="calc-say" aria-live="polite"><strong>NPS 6 Sch 40</strong> is the smallest size that meets the limits, at 4.4 ft/s and 0.47 psi per 100 ft.</p><dl class="facts" id="calc-out"><div><dt>Bore</dt><dd>6.065 in</dd></div><div><dt>Velocity</dt><dd>4.44 ft/s (1.35 m/s)</dd></div><div><dt>Reynolds number</dt><dd>185,891</dd></div><div><dt>Flow regime</dt><dd>Turbulent</dd></div><div><dt>Friction factor (Darcy)</dt><dd>0.0179</dd></div><div><dt>Loss over 100 ft</dt><dd>0.47 psi</dd></div><div><dt>Head loss</dt><dd>1.1 ft</dd></div></dl><div id="data-table-zone" class="table-scroll data-table-zone"><table class="specs"><caption>The chosen size and its neighbours.</caption><thead><tr><th scope="col">Size</th><th scope="col">Bore</th><th scope="col">Velocity</th><th scope="col">psi per 100 ft</th><th scope="col">Loss over the run</th><th scope="col">Meets the limits?</th></tr></thead><tbody id="calc-rows"><tr><td>NPS 3</td><td>3.068 in</td><td>17.36 ft/s</td><td>14.64</td><td>14.64 psi</td><td><span class="na">No</span></td></tr><tr><td>NPS 4</td><td>4.026 in</td><td>10.08 ft/s</td><td>3.67</td><td>3.67 psi</td><td><span class="na">No</span></td></tr><tr class="pick"><td>NPS 6</td><td>6.065 in</td><td>4.44 ft/s</td><td>0.47</td><td>0.47 psi</td><td><span class="yes">Yes</span></td></tr><tr><td>NPS 8</td><td>7.981 in</td><td>2.57 ft/s</td><td>0.12</td><td>0.12 psi</td><td><span class="yes">Yes</span></td></tr><tr><td>NPS 10</td><td>10.020 in</td><td>1.63 ft/s</td><td>0.04</td><td>0.04 psi</td><td><span class="yes">Yes</span></td></tr><tr><td>NPS 12</td><td>11.938 in</td><td>1.15 ft/s</td><td>0.02</td><td>0.02 psi</td><td><span class="yes">Yes</span></td></tr></tbody></table></div><h2>How the size is chosen</h2><p>The calculator starts at the smallest size made in the schedule you pick and works up. It stops at the first one where the velocity is within your limit and, if you set a friction limit, the loss is within that too. The velocity comes from the bore, so the same flow can need a larger size in a heavier schedule.</p><p>With the opening values, letting the less common sizes back in moves the answer from NPS 6 to NPS 5: 6.4 ft/s is still within the limit, but the friction loss goes from 0.47 to 1.17 psi per 100 ft. The stock size costs a little more pipe and saves pumping power for as long as the line runs.</p><h2>The equations</h2><p class="formula">v = Q / (3.117 × A)<br>ΔP = f × (L / D) × ρv² / 2g</p><p>The friction factor <em>f</em> is the Darcy factor, solved from the Colebrook equation. That is four times the Fanning factor some handbooks print, so check which one you have before comparing. Below a Reynolds number of 2,000 the flow is laminar and f is 64/Re. Between 2,000 and 4,000 neither relation can be relied on, and the calculator says so.</p><h2>Which velocity limit to enter</h2><p>The usual starting points are 2 to 4 ft/s for a pump suction line and 6 to 8 ft/s for a pumped discharge line. The <a href="/guides/pipe-sizing/">pipe sizing guide</a> lists the customary range for ten services with the reason for each. On a long run set a friction limit as well, because the pressure budget will be spent before the velocity looks high.</p><h2>What it leaves out</h2><ul><li><strong>Fittings and valves.</strong> The run is treated as straight pipe. Convert each fitting to an equivalent length and add it to the run; the <a href="/guides/pipe-friction-loss/">friction loss guide</a> has the ratios.</li><li><strong>Height.</strong> A change in level adds or returns static pressure whatever the pipe size.</li><li><strong>Gas, steam and two-phase flow.</strong> The density is held constant along the line, which is right for liquids. It is a fair estimate for a gas only while the pressure drop is a small part of the inlet pressure.</li><li><strong>Age.</strong> Clean steel is assumed. Scale and corrosion narrow the bore and roughen it.</li></ul><h2>Temperature changes the answer</h2><p>Cold water is more viscous than hot. At 400 gpm in NPS 6 Schedule 40 the loss is 0.49 psi per 100 ft at 40 °F and 0.41 at 180 °F. Size on the coldest condition the line will run at.</p><h2>Related pages</h2><div class="grid"><a class="card" href="/guides/pipe-sizing/"><span class="card-title">Pipe sizing by flow rate and velocity</span><span class="card-meta">Turn a flow rate into a line size using velocity limits.</span></a><a class="card" href="/guides/pipe-friction-loss/"><span class="card-title">Friction loss in steel pipe</span><span class="card-meta">Pressure used up by the pipe, the fittings and the height.</span></a><a class="card" href="/compare/schedule-40-vs-schedule-80/"><span class="card-title">Schedule 40 vs Schedule 80</span><span class="card-meta">Wall, bore, weight and pressure capacity, size by size.</span></a></div><section class="faq"><h2>Common questions</h2><details><summary>What size pipe do I need for 100 gpm?</summary><div><p>In Schedule 40, NPS 3 carries 100 gpm at 4.3 ft/s, which is within the 8 ft/s often used for a pumped discharge line. Enter your own limit above; a suction line needs a larger size.</p></div></details><details><summary>Does the calculator use the inside diameter?</summary><div><p>Yes. It takes the outside diameter and wall for the size and schedule, and works from the bore that leaves.</p></div></details><details><summary>Can I use it for oil or glycol?</summary><div><p>Yes, if you enter the density and viscosity at the operating temperature. For a thick liquid check the flow regime in the result: laminar flow follows a different friction law, which the calculator applies below a Reynolds number of 2,000.</p></div></details><details><summary>Why is my friction loss different from a Hazen-Williams chart?</summary><div><p>Hazen-Williams uses a fixed C value for the pipe and ignores viscosity, so it suits water near room temperature and nothing else. The method here follows the Reynolds number and the roughness instead. Differences of 10% or more are normal.</p></div></details></section></div><script type="application/json" id="pipe-data">[{"n":"1/8","o":0.405,"w":[["10",0.049],["30",0.057],["40",0.068],["STD",0.068],["80",0.095],["XS",0.095],["160",0.124],["XXS",0.19],["10S",0.049],["40S",0.068],["80S",0.095]],"odd":false},{"n":"1/4","o":0.54,"w":[["10",0.065],["30",0.073],["40",0.088],["STD",0.088],["80",0.119],["XS",0.119],["160",0.145],["XXS",0.238],["10S",0.065],["40S",0.088],["80S",0.119]],"odd":false},{"n":"3/8","o":0.675,"w":[["10",0.065],["30",0.073],["40",0.091],["STD",0.091],["80",0.126],["XS",0.126],["160",0.158],["XXS",0.252],["10S",0.065],["40S",0.091],["80S",0.126]],"odd":false},{"n":"1/2","o":0.84,"w":[["5",0.065],["10",0.083],["30",0.095],["40",0.109],["STD",0.109],["80",0.147],["XS",0.147],["160",0.188],["XXS",0.294],["5S",0.065],["10S",0.083],["40S",0.109],["80S",0.147]],"odd":false},{"n":"3/4","o":1.05,"w":[["5",0.065],["10",0.083],["30",0.095],["40",0.113],["STD",0.113],["80",0.154],["XS",0.154],["160",0.219],["XXS",0.308],["5S",0.065],["10S",0.083],["40S",0.113],["80S",0.154]],"odd":false},{"n":"1","o":1.315,"w":[["5",0.065],["10",0.109],["30",0.114],["40",0.133],["STD",0.133],["80",0.179],["XS",0.179],["160",0.25],["XXS",0.358],["5S",0.065],["10S",0.109],["40S",0.133],["80S",0.179]],"odd":false},{"n":"1 1/4","o":1.66,"w":[["5",0.065],["10",0.109],["30",0.117],["40",0.14],["STD",0.14],["80",0.191],["XS",0.191],["160",0.25],["XXS",0.382],["5S",0.065],["10S",0.109],["40S",0.14],["80S",0.191]],"odd":true},{"n":"1 1/2","o":1.9,"w":[["5",0.065],["10",0.109],["30",0.125],["40",0.145],["STD",0.145],["80",0.2],["XS",0.2],["160",0.281],["XXS",0.4],["5S",0.065],["10S",0.109],["40S",0.145],["80S",0.2]],"odd":false},{"n":"2","o":2.375,"w":[["5",0.065],["10",0.109],["30",0.125],["40",0.154],["STD",0.154],["80",0.218],["XS",0.218],["160",0.344],["XXS",0.436],["5S",0.065],["10S",0.109],["40S",0.154],["80S",0.218]],"odd":false},{"n":"2 1/2","o":2.875,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.203],["STD",0.203],["80",0.276],["XS",0.276],["160",0.375],["XXS",0.552],["5S",0.083],["10S",0.12],["40S",0.203],["80S",0.276]],"odd":true},{"n":"3","o":3.5,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.216],["STD",0.216],["80",0.3],["XS",0.3],["160",0.438],["XXS",0.6],["5S",0.083],["10S",0.12],["40S",0.216],["80S",0.3]],"odd":false},{"n":"3 1/2","o":4.0,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.226],["STD",0.226],["80",0.318],["XS",0.318],["5S",0.083],["10S",0.12],["40S",0.226],["80S",0.318]],"odd":true},{"n":"4","o":4.5,"w":[["5",0.083],["10",0.12],["30",0.188],["40",0.237],["STD",0.237],["80",0.337],["XS",0.337],["120",0.438],["160",0.531],["XXS",0.674],["5S",0.083],["10S",0.12],["40S",0.237],["80S",0.337]],"odd":false},{"n":"5","o":5.563,"w":[["5",0.109],["10",0.134],["40",0.258],["STD",0.258],["80",0.375],["XS",0.375],["120",0.5],["160",0.625],["XXS",0.75],["5S",0.109],["10S",0.134],["40S",0.258],["80S",0.375]],"odd":true},{"n":"6","o":6.625,"w":[["5",0.109],["10",0.134],["40",0.28],["STD",0.28],["80",0.432],["XS",0.432],["120",0.562],["160",0.719],["XXS",0.864],["5S",0.109],["10S",0.134],["40S",0.28],["80S",0.432]],"odd":false},{"n":"8","o":8.625,"w":[["5",0.109],["10",0.148],["20",0.25],["30",0.277],["40",0.322],["STD",0.322],["60",0.406],["80",0.5],["XS",0.5],["100",0.594],["120",0.719],["140",0.812],["160",0.906],["XXS",0.875],["5S",0.109],["10S",0.148],["40S",0.322],["80S",0.5]],"odd":false},{"n":"10","o":10.75,"w":[["5",0.134],["10",0.165],["20",0.25],["30",0.307],["40",0.365],["STD",0.365],["60",0.5],["80",0.594],["XS",0.5],["100",0.719],["120",0.844],["140",1.0],["160",1.125],["XXS",1.0],["5S",0.134],["10S",0.165],["40S",0.365],["80S",0.5]],"odd":false},{"n":"12","o":12.75,"w":[["5",0.156],["10",0.18],["20",0.25],["30",0.33],["40",0.406],["STD",0.375],["60",0.562],["80",0.688],["XS",0.5],["100",0.844],["120",1.0],["140",1.125],["160",1.312],["XXS",1.0],["5S",0.156],["10S",0.18],["40S",0.375],["80S",0.5]],"odd":false},{"n":"14","o":14.0,"w":[["5",0.156],["10",0.25],["20",0.312],["30",0.375],["40",0.438],["STD",0.375],["60",0.594],["80",0.75],["XS",0.5],["100",0.938],["120",1.094],["140",1.25],["160",1.406],["5S",0.156],["10S",0.188],["40S",0.375],["80S",0.5]],"odd":false},{"n":"16","o":16.0,"w":[["5",0.165],["10",0.25],["20",0.312],["30",0.375],["40",0.5],["STD",0.375],["60",0.656],["80",0.844],["XS",0.5],["100",1.031],["120",1.219],["140",1.438],["160",1.594],["5S",0.165],["10S",0.188],["40S",0.375],["80S",0.5]],"odd":false},{"n":"18","o":18.0,"w":[["5",0.165],["10",0.25],["20",0.312],["30",0.438],["40",0.562],["STD",0.375],["60",0.75],["80",0.938],["XS",0.5],["100",1.156],["120",1.375],["140",1.562],["160",1.781],["5S",0.165],["10S",0.188],["40S",0.375],["80S",0.5]],"odd":false},{"n":"20","o":20.0,"w":[["5",0.188],["10",0.25],["20",0.375],["30",0.5],["40",0.594],["STD",0.375],["60",0.812],["80",1.031],["XS",0.5],["100",1.281],["120",1.5],["140",1.75],["160",1.969],["5S",0.188],["10S",0.218],["40S",0.375],["80S",0.5]],"odd":false},{"n":"22","o":22.0,"w":[["5",0.188],["10",0.25],["20",0.375],["30",0.5],["STD",0.375],["60",0.875],["80",1.125],["XS",0.5],["100",1.375],["120",1.625],["140",1.875],["160",2.125],["5S",0.188],["10S",0.218]],"odd":true},{"n":"24","o":24.0,"w":[["5",0.218],["10",0.25],["20",0.375],["30",0.562],["40",0.688],["STD",0.375],["60",0.969],["80",1.219],["XS",0.5],["100",1.531],["120",1.812],["140",2.062],["160",2.344],["5S",0.218],["10S",0.25],["40S",0.375],["80S",0.5]],"odd":false},{"n":"26","o":26.0,"w":[["10",0.312],["20",0.5],["STD",0.375],["XS",0.5]],"odd":false},{"n":"28","o":28.0,"w":[["10",0.312],["20",0.5],["30",0.625],["STD",0.375],["XS",0.5]],"odd":false},{"n":"30","o":30.0,"w":[["5",0.25],["10",0.312],["20",0.5],["30",0.625],["STD",0.375],["XS",0.5],["5S",0.25],["10S",0.312]],"odd":false},{"n":"32","o":32.0,"w":[["10",0.312],["20",0.5],["30",0.625],["40",0.688],["STD",0.375],["XS",0.5]],"odd":false},{"n":"34","o":34.0,"w":[["10",0.312],["20",0.5],["30",0.625],["40",0.688],["STD",0.375],["XS",0.5]],"odd":false},{"n":"36","o":36.0,"w":[["10",0.312],["20",0.5],["30",0.625],["40",0.75],["STD",0.375],["XS",0.5]],"odd":false}]</script><script src="/js/calculators.js?v=ab4ae29cc4" defer></script></main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div>
+        <h3>Pipe</h3>
+        <ul>
+          <li><a href="/pipes/">All NPS sizes</a></li>
+          <li><a href="/pipes/schedule-40/">Schedule 40</a></li>
+          <li><a href="/pipes/schedule-80/">Schedule 80</a></li>
+          <li><a href="/reference/pipe-weight-chart/">Weight chart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Flanges &amp; fittings</h3>
+        <ul>
+          <li><a href="/flanges/weld-neck/">Weld neck</a></li>
+          <li><a href="/flanges/blind/">Blind</a></li>
+          <li><a href="/flanges/large/">Large diameter (B16.47)</a></li>
+          <li><a href="/fittings/90-degree-elbow/">90° LR elbow</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Compare</h3>
+        <ul>
+          <li><a href="/compare/">All comparisons</a></li>
+          <li><a href="/compare/schedule-40-vs-schedule-80/">Sch 40 vs Sch 80</a></li>
+          <li><a href="/compare/class-150-vs-class-300/">Class 150 vs 300</a></li>
+          <li><a href="/compare/weld-neck-vs-slip-on-flange/">Weld neck vs slip-on</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Guides</h3>
+        <ul>
+          <li><a href="/guides/">All guides</a></li>
+          <li><a href="/guides/pipe-sizing/">Pipe sizing</a></li>
+          <li><a href="/guides/pipe-wall-thickness-calculation/">Wall thickness</a></li>
+          <li><a href="/guides/flange-bolt-torque/">Bolt torque</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul>
+          <li><a href="/calculators/pipe-weight/">Pipe weight</a></li>
+          <li><a href="/calculators/pipe-flow/">Pipe size and flow</a></li>
+          <li><a href="/calculators/pipe-wall-thickness/">Wall thickness</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Reference</h3>
+        <ul>
+          <li><a href="/reference/nps-dn-conversion/">NPS to DN</a></li>
+          <li><a href="/reference/schedule-chart/">Schedule chart</a></li>
+          <li><a href="/reference/pressure-temperature-ratings/">P-T ratings</a></li>
+          <li><a href="/reference/material-grades/">Material grades</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul>
+          <li><a href="/about/">About</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/sitemap.xml">Sitemap</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-legal">
+      <p><strong>Reference only.</strong> PipeData reproduces dimensional and rating
+      data from published industry standards for quick lookup. It is not a substitute
+      for the standards themselves. Confirm every dimension against a current copy of
+      the governing ASME, ASTM or API document before fabrication, procurement or
+      design. PipeData is an independent project and is not affiliated with ASME,
+      ASTM, API or MSS.</p>
+      <p>© 2026 PipeData.org · <!--email_off--><a href="mailto:info&#64;pipedata&#46;org">info&#64;pipedata&#46;org</a><!--/email_off--></p>
+    </div>
+  </div>
+</footer>
+<script src="/js/search.js?v=55fd0a7961" defer></script>
+</body>
+</html>
