@@ -60,14 +60,14 @@ EDITORIAL = "PipeData Editorial"
 # published, last updated). None keeps the site-wide published date. A page
 # goes here instead of moving CONTENT_UPDATED, which would claim that all the
 # others had changed too.
-_DEC30 = "2026-12-30"
+_DEC31 = "2026-12-31"
 PAGE_DATES = {
-    **{u: (_DEC30, _DEC30) for u in (
+    **{u: (_DEC31, _DEC31) for u in (
         "/calculators/", "/calculators/pipe-weight/",
         "/calculators/pipe-flow/", "/calculators/pipe-wall-thickness/",
         "/guides/pipe-friction-loss/", "/guides/pipe-support-spacing/",
         "/guides/identify-pipe-size/", "/guides/pipe-cut-length/")},
-    **{u: (None, _DEC30) for u in ("/", "/guides/", "/about/", "/privacy/")},
+    **{u: (None, _DEC31) for u in ("/", "/guides/", "/about/", "/privacy/")},
 }
 
 
@@ -10066,13 +10066,18 @@ def calculators_index():
 # guides added with the calculators
 # --------------------------------------------------------------------------
 
-# Equivalent length of a fitting in pipe diameters, from the L/D ratios of
-# Crane TP-410.
+# Equivalent length of a fitting in pipe diameters. The method and ratios are
+# those of Crane TP-410, checked in published tables and discussions that quote
+# it, not in the paper itself. Elbows go by bend radius over pipe diameter: 14
+# at 1.5 (long radius), 20 at 1 (short radius). Tables that show 20 for a "long
+# radius elbow" disagree with that. Threaded elbows are 30.
 EQUIV_LD = [("90° long radius elbow, buttweld", 14),
+            ("90° short radius elbow, buttweld", 20),
+            ("90° standard elbow, threaded", 30),
             ("Tee, flow straight through", 20),
             ("Tee, flow through the branch", 60),
             ("Gate valve, full bore, open", 8),
-            ("Swing check valve", 100),
+            ("Swing check valve, conventional", 100),
             ("Globe valve, open", 340)]
 
 
@@ -10102,7 +10107,7 @@ def guide_friction_loss(sizes):
     v, re_, f, dp = calc.friction(ex_q, d, rho, cp, eps)
     fits = [("90° long radius elbow, buttweld", 6),
             ("Gate valve, full bore, open", 2),
-            ("Swing check valve", 1)]
+            ("Swing check valve, conventional", 1)]
     ld = dict(EQUIV_LD)
     eq = sum(ld[a] * k for a, k in fits) * d / 12
     total = dp * (ex_l + eq) / 100
@@ -10182,10 +10187,17 @@ def guide_friction_loss(sizes):
         + table(["Fitting", "L/D", "NPS 2", "NPS 4", "NPS 8"], eq_rows,
                 caption="Equivalent length of common fittings, in Schedule "
                         "40 pipe.",
-                note="L/D ratios as given in Crane Technical Paper 410 for "
-                     "fully turbulent flow. Valves vary by make; use the "
-                     "manufacturer's flow coefficient for anything that "
-                     "matters.")
+                note="L/D ratios for fully turbulent flow, taken from "
+                     "published tables that quote Crane Technical Paper 410. "
+                     "We have not checked them against the paper itself. "
+                     "Valves vary by make; use the manufacturer's flow "
+                     "coefficient for anything that matters.")
+        + "<p>Published tables differ on the long radius elbow, with figures "
+        "from 14 to 20. The 14 here is for a buttweld elbow with a bend "
+        "radius of 1.5 pipe diameters, and 20 is for a short radius elbow "
+        "with a bend radius of 1. Using 20 for all six elbows in the example "
+        f"above would add {6 * 6 * d / 12:.0f} ft of pipe, or "
+        f"{dp * 6 * 6 * d / 1200:.2f} psi.</p>"
         + "<p>Elbows and open gate valves barely count on a long run. A "
         "globe valve does: one of them in NPS 4 is worth "
         f"{340 * b40('4') / 12:.0f} ft of pipe.</p>"

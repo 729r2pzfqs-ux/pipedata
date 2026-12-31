@@ -267,7 +267,8 @@ string so that it does not create a second address for the page.
 
 The support spacings in `B311_SPANS` were confirmed against one published
 reproduction of ASME B31.1 Table 121.5 only, and the page says so. The fitting
-L/D ratios in `EQUIV_LD` are those of Crane TP-410.
+L/D ratios in `EQUIV_LD` come from published tables that quote Crane TP-410, not
+from the paper itself, and the friction guide says so.
 
 ## Analytics
 
