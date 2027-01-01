@@ -203,6 +203,11 @@ main { padding: .5rem 0 4rem; }
 .data-table-zone .google-auto-placed,
 .data-table-zone ins.adsbygoogle { display: none !important; }
 
+/* Same for the printable (Etsy) box and bar. */
+.wc-cta .google-auto-placed,
+.wc-cta ins.adsbygoogle,
+.wc-bar .google-auto-placed { display: none !important; }
+
 /* ---------- tables ---------- */
 
 .table-scroll {
