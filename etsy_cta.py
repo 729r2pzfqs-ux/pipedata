@@ -12,14 +12,13 @@ IMG_BASE = '/printables'
 # key: (listing id, image file stem, title, one-line description)
 PRODUCTS = {
     'poster': ('4632873576', 'pipe-schedule-poster', 'Pipe Schedule Chart Poster, 24×36',
-               'OD, wall, ID and weight for Schedule 40, 80 and 160, NPS 1/8 to 24, in inches and millimetres.'),
+               'Stop looking up one size at a time. Schedule 40, 80 and 160 side by side for NPS 1/8 to 24, on one sheet for the shop wall. Prints at 24×36 or scales down to 12×18.'),
     'booklet': ('4632867787', 'fitting-booklet', 'Buttweld Fitting Dimensions Booklet, 12 pages',
-                'Elbows, return bends, tees, reducers and caps, NPS 1/2 to 24, with a cut length formula.'),
+                'Take the fitting dimensions to the job. 12 pages to print, with every fitting on one summary page and the cut length formula.'),
     'flange': ('4632874402', 'flange-card', 'Flange Bolt Pattern Card, 6×4',
-               'Bolt circles and stud sizes for Class 150, 300 and 600 flanges, NPS 1/2 to 24, on one pocket card.'),
+               'Check a bolt pattern at the flange, without your phone. Class 150, 300 and 600, NPS 1/2 to 24, on one two-sided 6×4 card.'),
     'bundle': ('4632874712', 'bundle', 'Pipe Fitter Chart Bundle',
-               'The pipe schedule poster, the fitting dimensions booklet and the flange card in one download, '
-               'for less than buying them separately.'),
+               'Everything for the shop wall, the toolbox and your pocket: poster, booklet and flange card, for about 25% less than buying them separately.'),
 }
 BUNDLE = 'bundle'
 # Physical (Printful) poster listings for the same chart: product key -> Etsy listing id
@@ -53,12 +52,12 @@ def _href(listing_id):
 def render(key):
     lid, img, title, desc = PRODUCTS[key]
     if key in PRINTED:
-        kicker, buy = 'Printable or printed', 'Get the PDF'
+        kicker, buy = 'Print-ready PDF or printed poster', 'Get the PDF'
         how = 'Instant PDF download, or order it printed and shipped, from our Etsy shop.'
         printed = (f'<a class="wc-b wc-b2" href="{_href(PRINTED[key])}" target="_blank" rel="noopener">'
                    'Order it printed</a>')
     else:
-        kicker, buy, how, printed = ('Printable version', 'Get it on Etsy',
+        kicker, buy, how, printed = ('Print-ready PDF', 'Get the PDF',
                                      'Instant PDF download from our Etsy shop.', '')
     if key == BUNDLE:
         second = f'<a class="wc-s" href="{SHOP}" target="_blank" rel="noopener">See every chart in the shop</a>'
@@ -96,9 +95,9 @@ BAR_JS = ("<script>(function(){var b=document.getElementById('wc-bar'),k=documen
 def render_bar(key):
     lid, _img, title, _desc = PRODUCTS[key]
     return ('<div id="wc-bar" class="wc-bar" hidden><div class="wc-bar-in">'
-            f'<span class="wc-bar-t"><span class="wc-bar-k">{"Printable or printed" if key in PRINTED else "Printable version"}: </span><b>{escape(title)}</b></span>'
+            f'<span class="wc-bar-t"><span class="wc-bar-k">{"Print-ready PDF or printed poster" if key in PRINTED else "Print-ready PDF"}: </span><b>{escape(title)}</b></span>'
             f'<a class="wc-bar-b" href="{_href(lid)}" target="_blank" rel="noopener">'
-            f'{"Get the PDF" if key in PRINTED else "Get it on Etsy"}</a>'
+            'Get the PDF</a>'
             + (f'<a class="wc-bar-p" href="{_href(PRINTED[key])}" target="_blank" rel="noopener">'
                '<span class="wc-bar-pl">Order it printed</span><span class="wc-bar-ps">Printed poster →</span></a>'
                if key in PRINTED else '') +
